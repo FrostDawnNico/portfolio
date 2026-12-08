@@ -22,6 +22,24 @@ const projects = defineCollection({
     heroCover: z.string().optional(),
     heroAlt: z.string().optional(),
     imageNote: z.string().optional(),
+    caseStudy: z.object({
+      contribution: z.string(),
+      status: z.string(),
+      heroAction: z.object({
+        label: z.string(),
+        heading: z.string(),
+      }).optional(),
+      comparisonKey: z.array(z.object({
+        position: z.string(),
+        label: z.string(),
+      })).optional(),
+      stages: z.array(z.object({
+        title: z.string(),
+        goal: z.string(),
+        status: z.enum(["complete", "in-progress", "planned"]),
+        heading: z.string().optional(),
+      })).optional(),
+    }).optional(),
     credits: z.string().default(""),
     draft: z.boolean().default(false),
     links: z

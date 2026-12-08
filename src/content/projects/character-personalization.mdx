@@ -1,0 +1,72 @@
+---
+title: "ThousandFaces"
+group: "engineering"
+groupOrder: 2
+category: "ENGINEERING · UNREAL ENGINE 5"
+period: "Completed"
+order: 7
+summary: "A networked character and crowd system that carries the same appearance from a player-controlled character to a Mass entity."
+role: "Unreal Engine developer"
+focus: "C++ / Modular characters / Mass Entity"
+lead: "ThousandFaces brings character customization into a multiplayer crowd. A character's look stays consistent as different clients rebuild it and as the engine changes how that character is drawn at a distance."
+cover: "images/character-personalization/cover.png"
+coverAlt: "Unreal test scene with characters wearing different colors and parts"
+imageNote: "Unreal Engine test scene used during development."
+caseStudy:
+  status: "Completed"
+  contribution: "I implemented the path from modular character assembly to server-authorized appearance updates and Mass crowd representation."
+  heroAction:
+    label: "Follow the appearance pipeline"
+    heading: "stage-1--character-assembly"
+  stages:
+    - title: "Character assembly"
+      goal: "Compose compatible parts, color, and morphs."
+      status: "complete"
+      heading: "stage-1--character-assembly"
+    - title: "Multiplayer synchronization"
+      goal: "Resolve the same approved look across clients."
+      status: "complete"
+      heading: "stage-2--multiplayer-synchronization"
+    - title: "Mass crowd representation"
+      goal: "Separate crowd simulation from its visible actors."
+      status: "complete"
+      heading: "stage-3--mass-crowd-representation"
+    - title: "Crowd profiling"
+      goal: "Measure growth in entity count and presentation cost."
+      status: "complete"
+      heading: "stage-4--crowd-profiling"
+draft: false
+links: []
+---
+
+## Stage 1 · Character assembly
+
+Someone changes a hat and the character keeps moving. That small interaction gets complicated once the hat has to coexist with a hairstyle, the body can change shape, and a remote machine has to reproduce the same result. I implemented the customization path around an appearance specification that stores selections by ID. Meshes and material assets live in a catalog and are resolved on the machine that draws the character.
+
+A change to the specification goes through validation before the runtime applies it. Slots such as hat, hair, top, and backpack can be added to the catalog without writing a separate assembly path for every slot. Gameplay tags handle combinations across slots. Headwear can hide incompatible hair while leaving the player's hair choice stored for the moment the hat comes off. A palette index resolves to a material color. A quantized morph value resolves to a blend-shape weight within the selected archetype's supported range.
+
+<ol class="project-flow" aria-label="Appearance assembly steps">
+  <li><strong>Describe</strong><span>Keep the archetype, part IDs, palette choices, and morph values together.</span></li>
+  <li><strong>Resolve</strong><span>Validate against the catalog and resolve asset references and constraints.</span></li>
+  <li><strong>Apply</strong><span>Load the selected parts, set the materials, and apply the morph weights.</span></li>
+</ol>
+
+Loading is asynchronous. If someone makes another selection before a mesh arrives, the application path checks that the completed request still matches the current appearance. This also matters when a visible actor is recycled for a different crowd member.
+
+## Stage 2 · Multiplayer synchronization
+
+I routed player changes through the server before replication. The server seeds an initial look and validates later requests against the catalog and allowed archetypes. An incompatible or out-of-range selection can be rejected before it becomes the shared state. The replicated payload carries compact selections. The receiving client resolves its own meshes and materials from the corresponding catalog.
+
+The useful test has two viewpoints. One client changes a part or morph, then the other has to resolve the same accepted outfit. An invalid request should leave both views on the last accepted state. Rapidly cycling choices tests whether the visual result follows the most recent accepted selection when earlier asset loads finish later.
+
+## Stage 3 · Mass crowd representation
+
+A crowd grows expensive if every individual is a full character actor for the entire simulation. I used Mass entities to carry the simulation state independently of the actor or mesh presenting it. Spawned entities get stable appearance choices from seeded randomization. Entity fragments hold the state that processors need to move and represent the crowd, and the appearance description stays associated with the entity when its representation changes.
+
+The server owns crowd identity and state. Clients reconstruct the relevant part of the crowd and draw it locally. Close and distant representations can therefore have different mesh or animation budgets without choosing a new look. The lower-detail skeletal representation still incurs per-actor costs, so a crowd can be inexpensive to simulate and expensive to draw.
+
+## Stage 4 · Crowd profiling
+
+I used a crowd-scale profiling setup that counts actual spawned Mass entities separately from visible actor representations and replicated entities on a client. A preset such as 1,000 entities is a target for the test. The observed entity count determines whether the scene actually reached it. A sample window begins after spawning and pending replication settle so that it describes steady-state cost rather than the initial burst.
+
+The comparison holds the camera and quality settings fixed. In Unreal Insights, the counts help explain how a frame changes as the crowd grows. Animation, skeletal mesh updates, occlusion, and render submission can grow differently from the Mass simulation itself. That distinction identifies presentation as a separate place to reduce cost while keeping the same simulated entities. The stress test reports correct spawning and replication alongside frame time.

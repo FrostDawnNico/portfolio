@@ -1,0 +1,467 @@
+.project-detail {
+  max-width: 87rem;
+  margin-inline: auto;
+  padding: 2rem clamp(1.125rem, 5vw, 4.5rem) 4rem;
+}
+
+.project-back,
+.project-more a {
+  color: var(--aqua-ink);
+  font-size: 0.85rem;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.project-hero {
+  display: grid;
+  align-items: center;
+  gap: clamp(1.75rem, 4.5vw, 4.5rem);
+  margin-block: clamp(2rem, 5.5vw, 5rem) 2rem;
+}
+
+.project-hero--with-media {
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+}
+
+.project-hero--guided {
+  gap: clamp(1.15rem, 3.8vw, 3.5rem);
+  margin-block: clamp(1.5rem, 3.35vw, 3.5rem) 1.5rem;
+}
+
+.project-category,
+.project-label,
+.project-meta dt,
+.project-stage-meta {
+  color: var(--aqua-label);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.095em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.project-category,
+.project-intro p,
+.project-hero-media {
+  margin: 0;
+}
+
+.project-intro h1 {
+  margin: 0.75rem 0 1rem;
+  max-width: 22ch;
+  font: 600 clamp(2.8rem, 5.2vw, 5.5rem)/0.94 "Cormorant Garamond Variable", Georgia, serif;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.project-hero--guided .project-intro h1 {
+  font-size: clamp(2.6rem, 5vw, 5.1rem);
+  line-height: 0.97;
+}
+
+.project-lead {
+  max-width: 39ch;
+  font-size: clamp(1rem, 1.45vw, 1.22rem);
+  line-height: 1.6;
+}
+
+.project-intro .project-contribution {
+  max-width: 46ch;
+  margin-top: 0.95rem;
+  line-height: 1.55;
+}
+
+.project-hero-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  gap: 0.45em;
+  color: var(--aqua-ink);
+  font-size: 0.84rem;
+  font-weight: 750;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.project-hero-action span {
+  text-decoration: none;
+}
+
+.project-hero-media,
+.project-media {
+  min-width: 0;
+}
+
+.project-hero-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 27rem;
+  border-radius: 0.45rem;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.project-hero-media figcaption,
+.project-media figcaption {
+  margin-top: 0.6rem;
+  color: var(--aqua-label);
+  font-size: 0.81rem;
+  line-height: 1.5;
+}
+
+.project-comparison-key {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin: 0;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.project-comparison-key dt {
+  font-size: 0.73rem;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.project-comparison-key dd {
+  margin: 0.1rem 0 0;
+  color: var(--ink);
+  font-size: 0.81rem;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.project-comparison-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.6rem;
+}
+
+.project-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  margin: 0;
+  gap: 1rem 1.5rem;
+  padding-block: 1rem;
+  border-block: 1px solid var(--line);
+}
+
+.project-meta dd {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.project-roadmap {
+  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.project-roadmap h2 {
+  margin: 0 0 1rem;
+  font: 600 2rem/1 "Cormorant Garamond Variable", Georgia, serif;
+}
+
+.project-roadmap ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.project-roadmap li {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  padding: 0.8rem;
+  border-block-start: 2px solid var(--line);
+}
+
+.project-roadmap li[data-status="complete"],
+.project-roadmap li[data-status="in-progress"] {
+  border-color: var(--aqua-border);
+  background: var(--surface-panel);
+}
+
+.project-roadmap p,
+.project-contents p {
+  margin: 0;
+}
+
+.project-stage-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.5rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.055em;
+}
+
+.project-stage-title {
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.project-stage-title a,
+.project-prose a {
+  color: var(--aqua-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.project-stage-goal {
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.project-body {
+  display: grid;
+  align-items: start;
+  gap: clamp(2.5rem, 6vw, 6rem);
+  margin-block: clamp(3rem, 7vw, 6.5rem);
+}
+
+.project-body--with-contents {
+  grid-template-columns: minmax(9rem, 0.95fr) minmax(0, 3.15fr);
+}
+
+.project-sidebar {
+  position: sticky;
+  top: calc(var(--site-header-height) + 1.25rem);
+}
+
+.project-contents {
+  display: block;
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--line);
+}
+
+.project-contents summary {
+  min-height: 2rem;
+  cursor: pointer;
+}
+
+.project-contents summary:focus-visible {
+  outline: 2px solid var(--aqua-ink);
+  outline-offset: 0.25rem;
+}
+
+.project-contents ul {
+  list-style: none;
+  margin: 0.65rem 0 0;
+  padding: 0;
+}
+
+.project-contents a {
+  display: block;
+  padding-block: 0.32rem;
+  color: var(--aqua-ink);
+  font-size: 0.85rem;
+  font-weight: 650;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--aqua-border);
+}
+
+.project-contents-subsection {
+  margin-inline-start: 0.85rem;
+}
+
+.project-prose {
+  min-width: 0;
+  max-width: 54rem;
+  font-size: 1.02rem;
+  line-height: 1.75;
+}
+
+.project-prose :is(h2, h3) {
+  max-width: 62ch;
+  text-wrap: balance;
+}
+
+.project-roadmap h2,
+.project-prose :is(h2, h3) {
+  scroll-margin-block-start: 1.25rem;
+}
+
+.project-prose h2 {
+  margin: clamp(2.75rem, 6vw, 4.5rem) 0 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font: 600 clamp(2rem, 4.25vw, 3.2rem)/1.02 "Cormorant Garamond Variable", Georgia, serif;
+  letter-spacing: -0.025em;
+}
+
+.project-prose > h2:first-child {
+  margin-top: 0;
+}
+
+.project-prose h3 {
+  margin: 2rem 0 0.65rem;
+  font-size: 1.22rem;
+  line-height: 1.35;
+}
+
+.project-prose :is(p, ul, ol) {
+  max-width: 68ch;
+  margin-block: 0 1.1rem;
+}
+
+.project-prose li + li {
+  margin-top: 0.5rem;
+}
+
+.project-prose .project-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  max-width: none;
+  margin-block: 1.5rem 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.project-flow li {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  padding: 0.9rem;
+  border-top: 2px solid var(--aqua-border);
+  background: var(--surface-panel);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.project-prose .project-flow li + li {
+  margin-top: 0;
+}
+
+.project-flow strong {
+  color: var(--aqua-ink);
+}
+
+.project-prose :is(img, video) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.project-media {
+  margin: 1.5rem 0 2rem;
+}
+
+.project-media-images {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.project-media-images--pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.project-media-images--pair > div {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: end;
+  background: var(--color-white);
+}
+
+.project-media-images--pair img {
+  width: 100%;
+}
+
+.project-media video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--ink);
+}
+
+.project-media .project-media-label {
+  margin: 0;
+  padding: 0.5rem 0.65rem;
+  background: var(--surface-panel);
+  font-size: 0.8rem;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.project-more {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 64rem) {
+  .project-roadmap ol {
+    grid-template-columns: 1fr;
+    max-width: 43rem;
+    gap: 0.35rem;
+  }
+
+  .project-roadmap li {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.25rem 0.8rem;
+    border-block-start: 0;
+    border-inline-start: 2px solid var(--line);
+  }
+
+  .project-stage-meta {
+    grid-row: span 2;
+    justify-content: start;
+  }
+}
+
+@media (max-width: 47rem) {
+  .project-hero--with-media,
+  .project-body--with-contents,
+  .project-media-images--pair,
+  .project-prose .project-flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-detail {
+    padding-top: 1rem;
+  }
+
+  .project-hero--guided {
+    margin-block-start: 1rem;
+  }
+
+  .project-hero--guided .project-intro h1 {
+    margin-block: 0.55rem 0.65rem;
+    font-size: clamp(2.2rem, 9.45vw, 2.75rem);
+  }
+
+  .project-hero--guided :is(.project-lead, .project-contribution) {
+    line-height: 1.5;
+  }
+
+  .project-sidebar {
+    position: static;
+  }
+
+  .project-contents {
+    padding: 0.15rem 0.8rem;
+    border-top: 1px solid var(--line);
+    background: var(--surface-panel);
+  }
+
+  .project-contents summary {
+    min-height: 2.75rem;
+    line-height: 2.75rem;
+  }
+
+  .project-contents a {
+    display: grid;
+    align-content: center;
+    min-height: 2.75rem;
+  }
+}

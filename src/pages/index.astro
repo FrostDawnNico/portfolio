@@ -5,10 +5,10 @@ import OceanControls from '../components/OceanControls.astro';
 import {getCollection} from 'astro:content';
 const projects = (await getCollection('projects', ({data})=>!data.draft)).sort((a,b)=>a.data.order-b.data.order);
 const groups = [
-  {id:'research', number:'01', title:'Research', description:'Greater realism comes from more advanced technology.'},
-  {id:'engineering', number:'02', title:'Engineering', description:'Solving problems and balancing visual quality with performance.'},
-  {id:'game', number:'03', title:'Game', description:'Creating joy through technology.'},
-  {id:'graphics', number:'04', title:'Project', description:'Exploring rendering through programming and experimentation.'},
+  {id:'research', number:'01', title:'Research', description:'Perceptual sampling for foveated rendering and depth of field through mirrors and glass.'},
+  {id:'engineering', number:'02', title:'Engineering', description:'Unreal Engine work on networked crowds and outdoor lighting.'},
+  {id:'game', number:'03', title:'Game', description:'Stylized water and effects for a multiplayer boat game.'},
+  {id:'graphics', number:'04', title:'Project', description:'Neural radiance caching in Falcor and real-time experiments in OpenGL.'},
 ] as const;
 const base=(import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/');
 ---
@@ -19,7 +19,7 @@ const base=(import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : 
       <p class="kicker">PORTFOLIO / GRAPHICS &amp; GAME TECHNOLOGY</p>
       <h1 class="hero-title"><span class="title-first">Zhenkai</span><span class="title-second">Zhong<span class="title-dot">.</span></span></h1>
       <p class="hero-alias"><span>ALSO KNOWN AS</span><em>FrostDawn</em></p>
-      <p class="intro">Graphics &amp; Game Engine Developer</p>
+      <p class="intro">Real-Time Rendering &amp; Game Engine Development</p>
       <a class="cta" href="#work">Explore the work <span>↘</span></a>
     </div>
     <div class="field">
@@ -54,7 +54,7 @@ const base=(import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : 
                 {project.data.previewVideo && <video class="work-card-preview" data-preview-src={`${base}${project.data.previewVideo}`} muted loop playsinline preload="none" aria-hidden="true"></video>}
               </a>
               <div class="work-card-body">
-                <div class="work-card-meta"><span>{group.id === 'engineering' ? 'UNREAL ENGINE · WORK IN PROGRESS' : group.id === 'game' ? 'TEAM PROJECT · TECHNICAL ART INTERN' : project.data.category}</span><span>{project.data.period}</span></div>
+                <div class="work-card-meta"><span>{group.id === 'engineering' ? 'UNREAL ENGINE' : group.id === 'game' ? 'TEAM PROJECT · TECHNICAL ART INTERN' : project.data.category}</span><span>{project.data.period}</span></div>
                 <h4><a href={`${base}projects/${project.id}/`}>{project.data.title}</a></h4>
                 <p>{project.data.summary}</p>
                 <div class="work-card-footer">

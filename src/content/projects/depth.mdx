@@ -1,0 +1,70 @@
+---
+title: "Depth of Field Through Multi-Sample Ray Tracing"
+group: "research"
+groupOrder: 2
+previewCover: "images/depth/preview-cover.jpg"
+previewCoverAlt: "Frame from the depth of field rendering demonstration"
+previewVideo: "images/depth/preview.mp4"
+paperUrl: "https://doi.org/10.1088/1742-6596/2711/1/012017"
+category: "RESEARCH · RAY TRACING"
+period: "2023–2024"
+order: 5
+summary: "A WebGL ray tracer that moves focus through reflections and refractions, with a measured four-buffer comparison."
+role: "Sole author"
+focus: "WebGL / Ray tracing / Optics"
+lead: "A mirror can sit close to the camera while the image in it appears far away. I built a ray tracer that lets the reflection come into focus at its apparent distance."
+cover: "images/depth/cover.jpg"
+coverAlt: "Depth of field ray tracing comparisons from the published paper"
+heroCover: "images/depth/preview-cover.jpg"
+heroAlt: "Colored spheres at different focus distances in front of a reflective surface"
+imageNote: "Frame from my WebGL depth-of-field demonstration."
+caseStudy:
+  status: "Published research"
+  contribution: "I extended my ray tracer with thin-lens sampling and tested where splitting samples across four WebGL buffers improved performance."
+  heroAction:
+    label: "See the lens model"
+    heading: "sampling-a-thin-lens"
+credits: "Zhenkai Zhong, Highly immersive imaging: Depth of field effect implemented through ray tracing with multiple samples, Journal of Physics: Conference Series 2711 (2024) 012017, DOI 10.1088/1742-6596/2711/1/012017. Figure 8 is used under CC BY 3.0. Developed with guidance from Prof. James O'Brien."
+draft: false
+links:
+  - label: "Focus through a mirror"
+    url: "https://www.shadertoy.com/view/dssBWs"
+  - label: "Try the refraction scene"
+    url: "https://www.shadertoy.com/view/DsjfWR"
+  - label: "Try the four-buffer version"
+    url: "https://www.shadertoy.com/view/ds2fWW"
+  - label: "Read the paper"
+    url: "https://doi.org/10.1088/1742-6596/2711/1/012017"
+---
+
+import ProjectMedia from '../../components/ProjectMedia.astro';
+
+## Why surface depth gives the wrong focus
+
+A screen-space depth buffer records the surface the camera sees first. At a mirror pixel, that is the mirror itself. The reflected object can lie at a different apparent depth. Blurring only from the mirror's depth gives that object the wrong focus. The same problem appears through glass, where the light reaching a pixel may have passed through several surfaces.
+
+## Sampling a thin lens
+
+I extended a ray tracer I wrote rather than trying to recover those paths from a finished image. A nominal ray determines which point on the focal plane the pixel looks at. For each aperture sample, I move the ray origin to a different point on the lens and send it through that focal point. The ray then follows reflections and refractions in the scene. Averaging the resulting colors gives the pixel its defocus blur.
+
+A point on the focal plane receives consistent samples even as the lens position changes. Away from that plane, samples land at different points and spread the contribution. Increasing the sample count smooths the blur, at the cost of tracing more rays.
+
+## Moving focus through a mirror and glass
+
+I moved the focal plane between the foreground spheres and their virtual images in a reflective surface. A separate scene added a movable glass sphere while the focal plane stayed fixed. Objects seen directly and through the glass acquire different apparent blur depending on how their rays travel. Those two cases make the benefit visible without relying on a single beauty shot.
+
+<ProjectMedia
+  video={{ src: 'images/depth/preview.mp4', poster: 'images/depth/preview-cover.jpg', label: 'Focus changes in the WebGL ray tracer' }}
+  caption="Follow the foreground spheres and their reflections as the focus changes. The interactive versions are linked below."
+/>
+
+## When four buffers paid off
+
+I split a pixel's aperture samples into four groups, accumulated each group in a separate WebGL buffer, and combined their results. I compared the four-buffer and single-buffer implementations at the same total sample counts on an RTX 2060 laptop. At low counts, the cost of managing the extra passes outweighed the gain. At 160 samples per pixel, the result was close at **45 versus 44 FPS**. At 256 samples per pixel, it reached **32 versus 25 FPS**, a **28% gain** in that test.
+
+<ProjectMedia
+  images={[{ src: 'images/depth/buffer-benchmark.png', alt: 'Figure 8 compares frame rates at seven sample counts. Four buffers are slower at low counts, then reach 32 FPS against 25 FPS at 256 samples per pixel.', width: 794, height: 452 }]}
+  caption="Figure 8 from the paper. The comparison holds sample count constant between buffer layouts at each point."
+/>
+
+The benchmark helped separate two decisions. Aperture sampling fixes how focus behaves in the reflective and refractive tests. The buffer layout changes the cost of producing that result, and its usefulness depends on how much sampling the scene needs.

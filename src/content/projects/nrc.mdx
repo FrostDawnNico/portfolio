@@ -1,0 +1,46 @@
+---
+title: "Neural Radiance Caching in Falcor"
+group: "graphics"
+groupOrder: 1
+category: "PROJECT · PATH TRACING"
+period: "2024"
+order: 4
+summary: "A learned radiance cache integrated into Falcor, with scene-specific initialization for difficult low-light renders."
+role: "Graphics programmer"
+focus: "Falcor / Vulkan / Path tracing"
+lead: "A path tracer can use a learned cache to estimate light from the rest of a path. My Falcor implementation exposed a failure mode in dim scenes: beyond some depth edges, the prediction collapsed to a flat patch of color."
+cover: "images/nrc/cover.jpg"
+coverAlt: "Archived Falcor render of a dim scene lit by bright cyan and yellow light sources"
+imageNote: "Archived render of a low-light test scene."
+caseStudy:
+  status: "Vulkan prototype"
+  contribution: "I integrated the online training and inference passes and added a scene classifier that selects the cache's initial weights."
+  heroAction:
+    label: "Follow the cache through the renderer"
+    heading: "where-the-cache-fits-in-the-renderer"
+credits: "Developed in an engine graphics research project under the guidance of Guanrong Lian."
+draft: false
+links: []
+---
+
+## Where the cache fits in the renderer
+
+Path tracing gets costly when every path follows many bounces. NVIDIA's Neural Radiance Caching uses a small neural network to estimate the radiance contribution that remains at a point on the path. The renderer can use that prediction while continuing to generate samples to train the cache online.
+
+I connected those two routes in Falcor and verified the Vulkan build and execution. In the training route, traced samples supply radiance targets and update the network as the scene renders. In the inference route, the renderer queries the current network at a path vertex and incorporates its prediction into the lighting estimate. The two routes need to use compatible scene features and agree on what quantity the network is predicting.
+
+<ol class="project-flow" aria-label="Radiance cache workflow">
+  <li><strong>Trace paths</strong><span>Generate radiance targets from paths that continue through the scene.</span></li>
+  <li><strong>Train online</strong><span>Update the cache from the paths traced so far.</span></li>
+  <li><strong>Query the cache</strong><span>Estimate the remaining contribution on the inference path.</span></li>
+</ol>
+
+## Why I tried scene-specific initial weights
+
+In some dark scenes, a hard boundary followed a depth discontinuity. One side could take on nearly the same predicted color across a region. I varied the initial weights and saw that the starting point affected whether the artifact appeared and how long it remained visible. That suggested a way to intervene before the online updates had accumulated enough useful samples.
+
+I built a scene classifier upstream of the cache. It uses image features to select a scene type, then loads the initial weights associated with that type. The network still learns online from the current scene. The classifier only gives that learning process a more suitable starting point.
+
+## What changed in the test scenes
+
+I compared the scene-based initialization with reusing one starting point across scenes. In selected low-light tests, uniform-color errors appeared less often and some depth-edge artifacts faded sooner with the scene-based weights. I evaluated convergence visually in those selected scenes, so this comparison is qualitative.

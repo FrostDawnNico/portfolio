@@ -1,0 +1,42 @@
+---
+title: "Battle Cap"
+group: "game"
+groupOrder: 1
+category: "GAME DEVELOPMENT · TECHNICAL ART"
+period: "2023–2024"
+order: 3
+summary: "Stylized water, boat wakes, and visual effects for a released multiplayer naval party game."
+role: "Technical art intern"
+focus: "Unity / Stylized water / Visual effects"
+lead: "In Battle Cap, tiny ships race and fight across the same stylized water surface. Their wakes have to follow the action and read as part of the ocean, even when the camera pulls back."
+cover: "images/battle/cover.jpg"
+coverAlt: "Battle Cap illustrated cover art"
+heroCover: "images/battle/hero.jpg"
+heroAlt: "Official Battle Cap artwork showing toy-like ships on stylized water"
+imageNote: "Official release artwork by the Battle Cap team."
+caseStudy:
+  status: "Released"
+  contribution: "I worked on the cartoon-style Unity rendering pipeline, implemented boat-wake effects, and fixed alpha-blending artifacts where the effects met the translucent water."
+  heroAction:
+    label: "Read about the water effects"
+    heading: "making-a-wake-part-of-the-water"
+credits: "Battle Cap was developed by MechAlmond Productions. Release artwork and footage are credited to the development team."
+draft: false
+links:
+  - label: "Watch official gameplay"
+    url: "https://www.bilibili.com/video/BV1BRKoeMExG/"
+  - label: "View the game on Steam"
+    url: "https://store.steampowered.com/app/2885480/"
+---
+
+## Making a wake part of the water
+
+The wake is a cue for where a boat is moving. It needs enough contrast for a player to pick it out against the water, but an opaque-looking streak would break the cartoon ocean's surface. In a multiplayer view the effect also has to read when several vessels cross the same part of the frame.
+
+I made interactive surface effects such as boat wakes in Unity and maintained the stylized rendering setup around them. A recurring integration issue was alpha blending where effects overlapped the translucent ocean. I worked on the effect and its interaction with the water renderer together, so solving the blend artifact did not require giving up the translucent surface.
+
+## Supporting the look in play
+
+I also contributed visual effects, animation, and 3D UI. These had to work in the same camera and lighting as the boats, water, and combat effects. In the playable view, I could see how the wake held up next to other effects and whether the underlying water still read through it.
+
+Battle Cap received the **Silver Award in the Industry Track** and the **Best Multiplayer Interaction Award** at the 2024 Tencent Game Awards. The official gameplay below shows the released team's work in motion.

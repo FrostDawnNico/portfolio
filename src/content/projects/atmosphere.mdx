@@ -1,0 +1,100 @@
+---
+title: "Atmosphere Rendering & Optimization"
+group: "engineering"
+groupOrder: 1
+category: "ENGINEERING · REAL-TIME RENDERING"
+period: "Completed"
+order: 2
+summary: "An Unreal Engine outdoor rendering project that isolates the appearance and GPU cost of sky, fog, clouds, and cloud shadows."
+role: "Unreal Engine graphics developer"
+focus: "Volumetric rendering / Lighting / GPU profiling"
+lead: "A forest shot can change because of the sky, fog, clouds, exposure, or all four at once. This Unreal Engine project makes those contributions separable, from a fixed-camera baseline to repeatable comparisons of quality and GPU cost."
+cover: "images/atmosphere/cover.png"
+coverAlt: "Temporary screenshot of a forest road in the Unreal Engine atmosphere lab"
+heroCover: "images/atmosphere/baseline-sun-08.png"
+heroAlt: "The Stage 1 greybox lab under warm low-angle light, with long shadows from the near blocks"
+imageNote: "The Stage 1 greybox in Unreal Engine 5.7.4 with the sun at 8° and exposure held fixed."
+caseStudy:
+  status: "Completed"
+  contribution: "I assembled the outdoor scenes, set up repeatable lighting comparisons, and implemented controls for isolating the visual costs of clouds and fog."
+  heroAction:
+    label: "See the controlled comparisons"
+    heading: "stage-1--lighting-baseline"
+  stages:
+    - title: "Lighting baseline"
+      goal: "Fix the camera and exposure before changing the sun or sky."
+      status: "complete"
+      heading: "stage-1--lighting-baseline"
+    - title: "Forest fog"
+      goal: "Separate distance haze from shafts of light."
+      status: "complete"
+      heading: "stage-2--forest-fog"
+    - title: "Clouds and cloud shadows"
+      goal: "Reproduce lighting states and isolate cloud transmission."
+      status: "complete"
+      heading: "stage-3--clouds-and-cloud-shadows"
+    - title: "GPU cost and quality"
+      goal: "Measure individual changes and test them together."
+      status: "complete"
+      heading: "stage-4--gpu-cost-and-quality"
+    - title: "Time of day and weather"
+      goal: "Keep global lighting and local effects coherent as conditions change."
+      status: "complete"
+      heading: "stage-5--time-of-day-and-weather"
+draft: false
+links: []
+---
+
+import ProjectMedia from '../../components/ProjectMedia.astro';
+
+## Stage 1 · Lighting baseline
+
+I started with a greybox before working in the forest. Fixed viewpoints made it possible to compare a nearby cast shadow and the contrast of an object near the horizon in the same composition. Exposure stayed fixed during the lighting comparisons. Otherwise, automatic exposure could compensate for a change in illumination and make two different lighting states look deceptively similar.
+
+The controls separate the directional light, sky atmosphere, and skylight. Turning the sun changes the direction of direct shadows. Aerial perspective changes how much surface contrast survives between a distant object and the camera. The sky also contributes incoming light to shaded surfaces through the skylight. Holding the other controls still lets each of those changes show up in the part of the image it should affect.
+
+<ProjectMedia
+  images={[
+    { src: 'images/atmosphere/baseline-sun-25.png', alt: 'The baseline greybox under a blue sky at 25 degrees with short shadows', width: 1280, height: 720, label: 'Sun at 25°' },
+    { src: 'images/atmosphere/baseline-sun-08.png', alt: 'The same greybox at 8 degrees with warmer light and longer shadows', width: 1280, height: 720, label: 'Sun at 8°' },
+  ]}
+  caption="Same camera, solar azimuth of 30°, illumination of 100,000 lux, and fixed exposure of EV100 15. Lowering the sun warms the lit faces and lengthens the shadows."
+/>
+
+<ProjectMedia
+  images={[
+    { src: 'images/atmosphere/ground-before.png', alt: 'At 77.33 degrees, the ground appears almost black although the tops of the cubes receive light', width: 960, height: 540, label: 'Original ground scale' },
+    { src: 'images/atmosphere/ground-after.png', alt: 'At the same sun elevation and camera, the adjusted ground receives light', width: 960, height: 540, label: 'Ground scale corrected' },
+  ]}
+  caption="Archived ground-lighting diagnostic with the same camera and lighting at 77.33°. Reverting the scale reproduced the artifact. Reapplying the fix restored the upward normal and direct lighting."
+/>
+
+## Stage 2 · Forest fog
+
+I moved the same comparison method into the forest. A nearby trunk, a middle group of trees, and the far end of a path serve as depth markers. Exponential height fog adds a broad density field whose value depends on height. Increasing its density changes how far into the scene an outline remains visible. Volumetric fog adds a camera-aligned grid where lighting and shadowing can vary through the medium. It lets patches of sunlight between branches show up as distinct shafts.
+
+I used separate fixed views for the two questions. In the valley the test is whether the depth layers stay readable. In the shaft view I can change the scattering distribution while keeping the medium and lighting otherwise fixed. An increase in forward scattering makes sunlight more prominent when the camera looks toward its source. I checked moving views as well as still comparisons because the fog grid is reconstructed over time.
+
+## Stage 3 · Clouds and cloud shadows
+
+I saved lighting and weather settings together in data assets so a comparison could return to the same light, exposure, sky, fog, and cloud state. A separate cloud-shadow setup makes it possible to test directional cloud shadowing without also changing the look of the sky.
+
+Two different rays matter here. Camera rays integrate the cloud volume to produce its visible shape and brightness. Rays oriented toward the sun produce a light-space shadow texture. A receiver queries that texture to estimate how much sunlight reached it through the cloud. A cloud visible overhead and a cloud shadow on the forest floor are therefore separate things to check. I used fixed views of both the ground and the sky when comparing those controls.
+
+## Stage 4 · GPU cost and quality
+
+I used fixed views, stable exposure, and repeatable quality settings to separate cost attribution from optimization. Disabling a feature helps identify the pass or interaction worth investigating. Reducing the work while keeping it enabled is a different test, since the visual contribution still has to survive.
+
+<ol class="project-flow" aria-label="Atmospheric quality controls and tradeoffs">
+  <li><strong>Cloud samples</strong><span>Reduce the view-ray work and inspect thin cloud edges and noise.</span></li>
+  <li><strong>Cloud shadow resolution</strong><span>Trace a coarser light-space grid and examine the ground shadow boundary.</span></li>
+  <li><strong>Fog grid size</strong><span>Use fewer XY cells and inspect narrow shafts during camera motion.</span></li>
+</ol>
+
+A sampling cap only matters when it constrains the number of samples the renderer would otherwise take. Likewise, shrinking a cloud shadow texture saves work when generating and filtering it. The objects that receive that shadow still have to read the texture. I compared one change at a time and then treated the combined preset as a new test. Pass timings and frame timings answer different questions, and the savings from separate runs should not be added together.
+
+## Stage 5 · Time of day and weather
+
+The time-of-day design ties the outdoor rendering components to a common environment state. Time supplies the solar position and a lighting baseline. Weather changes conditions such as cloud cover and fog. Local exposure to the environment determines how much an individual object responds, so changing the global weather does not make an indoor and an outdoor surface behave identically.
+
+This separation also makes visual comparisons practical. The time of day can stay fixed while one weather parameter changes, or a lighting setup can be revisited at the same time on the cycle. Making changes reproducible lets me judge the visual effect and its cost under the same conditions.

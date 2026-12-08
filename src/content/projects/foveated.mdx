@@ -1,0 +1,90 @@
+---
+title: "Neural Metameric Enhancement for Foveated Rendering"
+group: "research"
+groupOrder: 1
+previewCover: "images/foveated/preview-cover.jpg"
+previewCoverAlt: "Frame from the neural foveated rendering demonstration"
+previewVideo: "images/foveated/preview.mp4"
+paperUrl: "https://link.springer.com/chapter/10.1007/978-3-031-82021-2_16"
+category: "RESEARCH · PERCEPTUAL RENDERING"
+period: "2023–2024"
+order: 1
+summary: "A gaze-centered sampling grid reduces shading work, and a neural pass recovers the appearance of peripheral detail."
+role: "Co-author"
+focus: "Foveated rendering / Visual perception"
+lead: "Foveated rendering saves work by shading fewer pixels away from the gaze point. The challenge is to make the edges and textures in that cheaper image look convincing in peripheral vision."
+cover: "images/foveated/cover.jpg"
+coverAlt: "Comparison images from the foveated rendering research paper"
+heroCover: "images/foveated/preview-cover.jpg"
+heroAlt: "City rooftops shown as a full-resolution reference, aliased input, and neurally enhanced output"
+imageNote: "The same city frame from the research demonstration."
+caseStudy:
+  status: "Published · CGI 2024"
+  contribution: "I proposed and independently implemented the shrunk-log-polar sampler, then designed and ran the perception experiments."
+  heroAction:
+    label: "View the sampling method"
+    heading: "shaping-the-sample-grid-around-the-gaze-point"
+  comparisonKey:
+    - position: "Top"
+      label: "Full resolution"
+    - position: "Lower left"
+      label: "Aliased input"
+    - position: "Lower right"
+      label: "Enhanced output"
+credits: "Co-authored with Jiannan Ye, Xiaoxu Meng, and Xubo Yang."
+draft: false
+links:
+  - label: "Read the paper"
+    url: "https://link.springer.com/chapter/10.1007/978-3-031-82021-2_16"
+---
+
+import ProjectMedia from '../../components/ProjectMedia.astro';
+
+## What a lower shading rate costs
+
+Look at the rooftops in the hero comparison. In the sparse input their rooflines break up, and some features disappear between samples. A doctoral collaborator proposed a neural enhancement method for that peripheral image. Processing a large input was expensive, so I proposed reducing the samples in the regions where the viewer was least likely to notice the loss. That would save shading work before the enhancement pass and give the network a smaller input.
+
+## Shaping the sample grid around the gaze point
+
+I used a model of peripheral blur to set the spacing as a function of visual angle from the gaze point. A log-polar grid places samples from each ring on one row. Farther out, I increased the spacing between rings and also shortened each outer row by taking fewer samples around it. Shortening the rows prevents the raster from retaining unnecessary angular samples where peripheral vision needs less detail.
+
+<ProjectMedia
+  images={[{
+    src: 'images/foveated/sampling-mask.png',
+    alt: 'The paper sampling mask with progressively wider spacing at 20, 30 and 40 degrees from the gaze point',
+    width: 563,
+    height: 490,
+  }]}
+  caption="At 20°, 30°, and 40° from the gaze point, the marked sample gaps are about 2, 4, and 6 pixels. The image is Figure 2(c), the milder foveation setting."
+/>
+
+With gaze at screen center, that setting shades **16.6%** of the full-resolution pixel count. The most aggressive setting in Table 1 shades **6.0%**, or **94% fewer pixels**. The runtime measurement below uses a separate inference benchmark.
+
+## From uneven rings to a network input
+
+The shortened rows do not line up at the same angles. Before the network pass, the sampled rows are stretched onto a regular grid so nearby positions have a consistent interpretation. The result is then mapped back to the screen and blended with the detailed center.
+
+The render can enter the pass with blur or with aliasing from sparse sampling. For the aliased input, the optional blur branch first handles the large-scale artifacts. The enhancement branch then predicts a residual. Its metamer loss compares local statistics that help the result retain the appearance of texture, even when individual peripheral pixels differ from the reference.
+
+## What viewers noticed
+
+I designed two studies around different questions and wrote the program that showed the images and collected responses. The experiments used a 3840 × 2160 display at a fixed viewing distance. An eye tracker paused a trial if gaze left the center. In the first test, 12 viewers compared a method against the reference and selected the strongest foveation they could tolerate. In the second, they chose which of two images looked more similar to the full-resolution reference.
+
+<ProjectMedia
+  images={[
+    { src: 'images/foveated/study-tolerance.png', alt: 'Across ten scenes, viewers tolerated stronger foveation with the paper method than with blur or noise enhancement', width: 957, height: 715, label: 'Tolerable foveation' },
+    { src: 'images/foveated/study-preference.png', alt: 'The enhanced result was judged closer to the reference in 58 percent of comparisons with LGFR and 64 percent with noise enhancement', width: 800, height: 710, label: 'Similarity to the reference' },
+  ]}
+  caption="Figure 5(b–c). The left plot shows maximum tolerated foveation. The right plot shows the fraction of comparisons favoring the enhanced result. Error bars show standard error."
+/>
+
+Viewers tolerated stronger foveation with the neural enhancement than with blur or noise enhancement. They chose the enhanced result in **58%** of comparisons with LGFR and **64%** with noise enhancement. The comparison found no statistically significant preference over the two metamer-synthesis baselines.
+
+## How much time the network took
+
+The two-branch network took **2.96 ms** on an **RTX 3090** with TensorRT and a **2032 × 656** stretched input (Table 2). This is inference within a pipeline demonstrated on 4K imagery. Shading, coordinate mapping, and compositing fall outside that measurement. The paper also notes that aliasing and moiré can remain in undersampled areas. I contributed to the Unreal Engine post-processing integration for real-time use.
+
+<ProjectMedia
+  video={{ src: 'images/foveated/preview.mp4', poster: 'images/foveated/preview-cover.jpg', label: 'Foveated rendering comparison video' }}
+  caption="Research demonstration. Compare the movement of fine edges and texture details in the aliased input and enhanced output."
+/>

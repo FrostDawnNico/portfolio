@@ -83,8 +83,7 @@ nav {
   line-height: 1.7;
 }
 .hero h1,
-.section h2,
-.detail h1 {
+.section h2 {
   font-weight: 500;
   letter-spacing: -0.065em;
   line-height: 0.98;
@@ -188,12 +187,6 @@ canvas {
   font-size: 14px;
   line-height: 1.7;
 }
-.detail-cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.45s;
-}
 .project-placeholder {
   height: 100%;
   background: var(--surface-media);
@@ -250,124 +243,6 @@ footer {
 .muted {
   color: var(--aqua-subtle);
 }
-.detail {
-  max-width: 1450px;
-  margin: auto;
-  padding: 45px 5%;
-}
-.back {
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  font-weight: bold;
-  color: var(--aqua-label);
-}
-.detail-heading {
-  padding: 100px 0 50px;
-}
-.detail h1 {
-  font-size: clamp(50px, 7vw, 100px);
-  max-width: 1150px;
-  margin: 22px 0;
-}
-.detail h1 span {
-  color: var(--mint);
-}
-.detail-lead {
-  color: var(--muted);
-  font-size: 20px;
-  line-height: 1.6;
-  max-width: 650px;
-}
-.meta {
-  border-top: 1px solid var(--line);
-  margin-top: 55px;
-  padding-top: 22px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  font-size: 13px;
-}
-.meta small {
-  display: block;
-  margin-bottom: 8px;
-  color: var(--aqua-label);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-}
-.detail-cover {
-  height: min(60vw, 640px);
-  min-height: 300px;
-  background: var(--surface-media);
-}
-.article-grid {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 12%;
-  padding: 100px 0;
-}
-.article-grid aside {
-  border-top: 1px solid var(--line);
-  padding-top: 15px;
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  font-weight: bold;
-  color: var(--aqua-label);
-  line-height: 2;
-}
-.article-grid aside span {
-  color: var(--aqua-subtle);
-}
-.prose {
-  font-size: 16px;
-  line-height: 1.85;
-  color: var(--muted);
-}
-.prose h2 {
-  font-size: 28px;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-  color: var(--ink);
-  margin: 0 0 18px;
-}
-.prose p {
-  margin: 0 0 45px;
-}
-.prose img,
-.prose video {
-  max-width: 100%;
-  height: auto;
-}
-.prose a {
-  text-decoration: underline;
-}
-.article-links {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.article-links a {
-  background: var(--ink);
-  color: var(--color-white);
-  text-decoration: none;
-  padding: 13px 18px;
-  border-radius: 30px;
-  font-size: 12px;
-}
-.more {
-  border-top: 1px solid var(--line);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 35px 0 60px;
-}
-.more span {
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  color: var(--aqua-label);
-}
-.more a {
-  font-size: 24px;
-}
 @media (max-width: 760px) {
   .header {
     height: 72px;
@@ -416,23 +291,6 @@ footer {
     grid-template-columns: 1fr;
     gap: 30px;
   }
-  .detail-heading {
-    padding: 65px 0 35px;
-  }
-  .meta {
-    grid-template-columns: 1fr 1fr;
-  }
-  .article-grid {
-    grid-template-columns: 1fr;
-    gap: 35px;
-    padding: 60px 0;
-  }
-  .detail-cover {
-    height: 300px;
-  }
-  .more a {
-    font-size: 18px;
-  }
   footer {
     flex-wrap: wrap;
     padding-top: 25px;
@@ -464,11 +322,7 @@ textarea {
 nav,
 .kicker,
 .hero-index,
-footer,
-.back,
-.meta small,
-.article-grid aside,
-.more span {
+footer {
   font-family: "Manrope Variable", Arial, sans-serif;
 }
 .wordmark {
@@ -558,34 +412,7 @@ nav {
   max-width: 560px;
   font-size: 15px;
   line-height: 1.9;
-}
-.about > div > p:not(.kicker),
-.prose p {
   margin: 0 0 1.5em;
-}
-.detail h1 {
-  font-family: "Cormorant Garamond Variable", Georgia, serif;
-  font-size: clamp(60px, 8vw, 112px);
-  font-weight: 500;
-  line-height: 0.9;
-  letter-spacing: -0.045em;
-  text-wrap: balance;
-}
-.detail-lead {
-  font-family: "Manrope Variable", Arial, sans-serif;
-  font-size: clamp(16px, 1.5vw, 20px);
-  line-height: 1.8;
-  letter-spacing: normal;
-}
-.prose h2 {
-  font-family: "Cormorant Garamond Variable", Georgia, serif;
-  font-size: 37px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-.prose {
-  font-size: 15px;
-  line-height: 1.9;
 }
 @media (max-width: 760px) {
   .hero h1.hero-title {
@@ -601,9 +428,6 @@ nav {
   }
   .section h2 {
     font-size: clamp(57px, 12vw, 82px);
-  }
-  .detail h1 {
-    font-size: clamp(54px, 11vw, 76px);
   }
 }
 
@@ -639,27 +463,6 @@ nav {
 }
 .hypercube-control.active .field-fallback {
   display: none;
-}
-
-.detail-figure {
-  margin: 0;
-}
-.detail-figure figcaption {
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-/* Wide project artwork keeps its original cinematic composition. */
-.detail-cover-wide {
-  height: auto;
-  min-height: 0;
-  aspect-ratio: 1920 / 620;
-}
-.detail-cover-wide img {
-  display: block;
-  object-fit: cover;
 }
 
 /* Identity comes first, with the nickname as a distinct secondary signature. */
@@ -761,11 +564,12 @@ nav {
   background: rgb(var(--surface-page-rgb) / 0.96);
 }
 html {
-  scroll-padding-top: 86px;
+  --site-header-height: 86px;
+  scroll-padding-top: var(--site-header-height);
 }
 @media (max-width: 760px) {
   html {
-    scroll-padding-top: 72px;
+    --site-header-height: 72px;
   }
 }
 .home .hero {
@@ -867,7 +671,7 @@ a:focus-visible {
   align-items: center;
   min-width: 0;
   gap: 6px;
-  cursor: ns-resize;
+  cursor: ew-resize;
 }
 .dial-face {
   position: relative;
@@ -905,8 +709,8 @@ a:focus-visible {
   height: 100%;
   margin: 0;
   opacity: 0;
-  cursor: ns-resize;
-  touch-action: none;
+  cursor: inherit;
+  touch-action: pan-y;
 }
 .dial-label {
   font-size: 8px;
@@ -990,7 +794,6 @@ a:focus-visible {
 .group-heading h3 span {
   color: var(--lemon-bright);
 }
-.detail h1 span,
 .about h2 em span,
 .hero-index span {
   color: var(--lemon-bright);
@@ -1114,33 +917,22 @@ a:focus-visible {
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
-.group-heading .kicker,
-.detail-heading .kicker,
-.meta small,
-.article-grid aside,
-.back {
+.group-heading .kicker {
   color: var(--aqua-label);
 }
 .about-links a,
-.prose a,
 .home .seascape-credit a {
   color: var(--aqua-ink);
 }
 nav a:hover,
 .about-links a:hover,
-.prose a:hover,
-.back:hover,
 .home .seascape-credit a:hover,
 .work-card-links a:hover,
 .ocean-reset:not(:disabled):hover {
   color: var(--aqua-hover);
 }
-.cta:hover,
-.article-links a:hover {
+.cta:hover {
   background: var(--aqua-hover);
-  color: var(--color-white);
-}
-.article-links a {
   color: var(--color-white);
 }
 .work-group--research .work-grid,

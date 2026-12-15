@@ -75,7 +75,7 @@ const heroJump = heroAction && (
       {caseStudy && <div><dt>Status</dt><dd>{caseStudy.status}</dd></div>}
       <div><dt>Role</dt><dd>{p.role}</dd></div>
       <div><dt>Focus</dt><dd>{p.focus}</dd></div>
-      {p.period.toLowerCase() !== caseStudy?.status.toLowerCase() && <div><dt>Period</dt><dd>{p.period}</dd></div>}
+      {p.period.toLowerCase() !== caseStudy?.status.toLowerCase() && <div><dt>{caseStudy?.status === 'Completed' ? 'Completion date' : 'Period'}</dt><dd>{p.period}</dd></div>}
     </dl>
 
     {stages.length > 0 && (

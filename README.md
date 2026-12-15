@@ -1,7 +1,18 @@
-# Zhenkai Zhong — Graphics Portfolio
+# Zhenkai Zhong | Graphics Portfolio
 
-基于 Astro 的个人作品集：[访问网站](https://frostdawnnico.github.io/portfolio/)。
+[View the portfolio](https://frostdawnnico.github.io/portfolio/)
 
-使用 Node.js 22，在本目录执行 `npm ci` 和 `npm run dev` 可启动本地预览；使用 `npm run check` 和 `npm run build` 验证。
+Seven projects in real-time rendering, game engines, and technical art. Each project describes my role, the techniques I used, and the results.
 
-项目内容、配色、备份及发布方式见 [维护指南](GUIDE.zh-CN.md)。原始素材和历史备份分别位于工作区上级目录的 `素材/` 与 `备份/`。
+- **Research** · [Foveated rendering](https://frostdawnnico.github.io/portfolio/projects/foveated/) and [depth of field](https://frostdawnnico.github.io/portfolio/projects/depth/)
+- **Unreal Engine** · [Atmosphere rendering](https://frostdawnnico.github.io/portfolio/projects/atmosphere/) and [ThousandFaces](https://frostdawnnico.github.io/portfolio/projects/character-personalization/)
+- **Technical art** · [BattleCap](https://frostdawnnico.github.io/portfolio/projects/battle/)
+- **Graphics** · [Neural radiance caching in Falcor](https://frostdawnnico.github.io/portfolio/projects/nrc/) and [OpenGL](https://frostdawnnico.github.io/portfolio/projects/opengl/)
+
+## Run locally
+
+Use Node.js 22. Run `npm ci` followed by `npm run dev` to preview the Astro site. Run `npm run check` and `npm run build` to validate it.
+
+## Credits
+
+The homepage ocean adapts [Seascape](https://www.shadertoy.com/view/Ms2SD1) by Alexander Alekseev (TDM, 2014). The [modified shader](src/seascape.glsl) includes interactive wave controls and camera adjustments and retains the [CC BY-NC-SA 3.0 license](https://creativecommons.org/licenses/by-nc-sa/3.0/).

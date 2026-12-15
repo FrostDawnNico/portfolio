@@ -5,13 +5,13 @@ groupOrder: 2
 category: "PROJECT · REAL-TIME GRAPHICS"
 period: "2022"
 order: 6
-summary: "OpenGL experiments that trace the image through light-space shadow tests, projected textures, and Gaussian bloom."
+summary: "OpenGL workshop exercises in projected textures, shadow mapping, and bloom, plus a WebGL ray tracer."
 role: "Workshop participant"
 focus: "OpenGL / GLSL / Real-time rendering"
-lead: "In this OpenGL workshop project, a projected image and its shadows move together as the light turns. A second pass spreads bright highlights beyond the surfaces they come from."
+lead: "When I turn the light, a projected sky texture moves across a ring, a block, and a teapot. Each object can also cast a shadow on the others."
 cover: "images/opengl/postprocessing.png"
 coverAlt: "OpenGL scene with a bright ring whose light spreads into a halo"
-imageNote: "Bloom exercise from my NUS workshop report."
+imageNote: "Gaussian bloom around a textured ring. Figure 4 from my NUS workshop report."
 caseStudy:
   status: "Workshop project"
   contribution: "I implemented the rendering exercises, including a light-space depth pass, filtered shadow comparisons, and a bloom post-process."
@@ -42,8 +42,8 @@ The light direction is controlled by the keyboard. Turning it changes both the i
 
 ## Spreading a bright highlight
 
-Bloom works in image space after the scene is drawn. I used a Gaussian blur to spread the bright highlight around the ring, so the halo crosses the outline onto adjacent pixels. The report's bloom image shows the distinct surface detail inside the ring and the softer light spread around it.
+Bloom works in image space after the scene is drawn. I used a Gaussian blur to spread the bright highlight around the ring, so the halo crosses the outline onto adjacent pixels. In the image above, the texture stays sharp inside the ring while the glow extends beyond its silhouette.
 
 ## Following rays in the browser
 
-For another exercise I wrote a small ShaderToy ray tracer in WebGL. Unlike the shadow-map scene, it traces rays through an arrangement of reflective spheres. The browser demo lets the viewer inspect the rendered reflections and run the shader without the desktop OpenGL project.
+For another exercise I wrote a small Shadertoy ray tracer in WebGL. Unlike the shadow-map scene, it traces rays through an arrangement of reflective spheres. The browser demo lets the viewer inspect the rendered reflections and run the shader without the desktop OpenGL project.

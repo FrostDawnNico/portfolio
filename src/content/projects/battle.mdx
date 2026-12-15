@@ -1,29 +1,27 @@
 ---
-title: "Battle Cap"
+title: "BattleCap"
 group: "game"
 groupOrder: 1
 category: "GAME DEVELOPMENT · TECHNICAL ART"
-period: "2023–2024"
+period: "2023 and 2024"
 order: 3
-summary: "Stylized water, boat wakes, and visual effects for a released multiplayer naval party game."
+summary: "Water effects, animation, and 3D UI for a multiplayer party game built in Unity."
 role: "Technical art intern"
 focus: "Unity / Stylized water / Visual effects"
-lead: "In Battle Cap, tiny ships race and fight across the same stylized water surface. Their wakes have to follow the action and read as part of the ocean, even when the camera pulls back."
-cover: "images/battle/cover.jpg"
-coverAlt: "Battle Cap illustrated cover art"
-heroCover: "images/battle/hero.jpg"
-heroAlt: "Official Battle Cap artwork showing toy-like ships on stylized water"
-imageNote: "Official release artwork by the Battle Cap team."
+lead: "In BattleCap, a boat's wake shows where it has been and which way it is turning. With up to four players on screen, that trail has to stand out without hiding the water underneath."
+cover: "images/battle/hero.jpg"
+coverAlt: "Official BattleCap artwork showing toy-like ships on stylized water"
+imageNote: "Official release artwork by the BattleCap team."
 caseStudy:
   status: "Released"
-  contribution: "I worked on the cartoon-style Unity rendering pipeline, implemented boat-wake effects, and fixed alpha-blending artifacts where the effects met the translucent water."
+  contribution: "As a technical art intern at MechAlmond Productions, I maintained the stylized rendering pipeline and adapted visual effects to the translucent water surface."
   heroAction:
     label: "Read about the water effects"
     heading: "making-a-wake-part-of-the-water"
-credits: "Battle Cap was developed by MechAlmond Productions. Release artwork and footage are credited to the development team."
+credits: "MechAlmond Productions developed and published BattleCap. The release artwork and gameplay footage show the team's work."
 draft: false
 links:
-  - label: "Watch official gameplay"
+  - label: "Watch gameplay"
     url: "https://www.bilibili.com/video/BV1BRKoeMExG/"
   - label: "View the game on Steam"
     url: "https://store.steampowered.com/app/2885480/"
@@ -31,12 +29,10 @@ links:
 
 ## Making a wake part of the water
 
-The wake is a cue for where a boat is moving. It needs enough contrast for a player to pick it out against the water, but an opaque-looking streak would break the cartoon ocean's surface. In a multiplayer view the effect also has to read when several vessels cross the same part of the frame.
+The wake has two jobs. Its outline needs to stay visible when the camera pulls back, and the water needs to show through it when the boat turns. A bright, opaque streak can make the direction easy to read but makes the wake look pasted onto the surface.
 
-I made interactive surface effects such as boat wakes in Unity and maintained the stylized rendering setup around them. A recurring integration issue was alpha blending where effects overlapped the translucent ocean. I worked on the effect and its interaction with the water renderer together, so solving the blend artifact did not require giving up the translucent surface.
+I adjusted how the surface effects blended with the water in Unity. I checked the result from the gameplay camera, where wakes from several boats can overlap. My other work on the game included animation and 3D UI.
 
-## Supporting the look in play
+## The released game
 
-I also contributed visual effects, animation, and 3D UI. These had to work in the same camera and lighting as the boats, water, and combat effects. In the playable view, I could see how the wake held up next to other effects and whether the underlying water still read through it.
-
-Battle Cap received the **Silver Award in the Industry Track** and the **Best Multiplayer Interaction Award** at the 2024 Tencent Game Awards. The official gameplay below shows the released team's work in motion.
+The team released BattleCap on Steam in December 2024. The game won **Silver in the Industry Track** and **Best Multiplayer Interaction** in Tencent's 2024 game creation competition.

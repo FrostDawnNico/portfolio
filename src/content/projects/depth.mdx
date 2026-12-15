@@ -2,24 +2,20 @@
 title: "Depth of Field Through Multi-Sample Ray Tracing"
 group: "research"
 groupOrder: 2
-previewCover: "images/depth/preview-cover.jpg"
-previewCoverAlt: "Frame from the depth of field rendering demonstration"
 previewVideo: "images/depth/preview.mp4"
 paperUrl: "https://doi.org/10.1088/1742-6596/2711/1/012017"
 category: "RESEARCH · RAY TRACING"
-period: "2023–2024"
+period: "2023"
 order: 5
-summary: "A WebGL ray tracer that moves focus through reflections and refractions, with a measured four-buffer comparison."
+summary: "A WebGL ray tracer that brings reflected and refracted objects into focus and compares two ways to distribute lens samples."
 role: "Sole author"
 focus: "WebGL / Ray tracing / Optics"
 lead: "A mirror can sit close to the camera while the image in it appears far away. I built a ray tracer that lets the reflection come into focus at its apparent distance."
-cover: "images/depth/cover.jpg"
-coverAlt: "Depth of field ray tracing comparisons from the published paper"
-heroCover: "images/depth/preview-cover.jpg"
-heroAlt: "Colored spheres at different focus distances in front of a reflective surface"
+cover: "images/depth/preview-cover.jpg"
+coverAlt: "Colored spheres at different focus distances in front of a reflective surface"
 imageNote: "Frame from my WebGL depth-of-field demonstration."
 caseStudy:
-  status: "Published research"
+  status: "Published in 2024"
   contribution: "I extended my ray tracer with thin-lens sampling and tested where splitting samples across four WebGL buffers improved performance."
   heroAction:
     label: "See the lens model"
@@ -45,13 +41,13 @@ A screen-space depth buffer records the surface the camera sees first. At a mirr
 
 ## Sampling a thin lens
 
-I extended a ray tracer I wrote rather than trying to recover those paths from a finished image. A nominal ray determines which point on the focal plane the pixel looks at. For each aperture sample, I move the ray origin to a different point on the lens and send it through that focal point. The ray then follows reflections and refractions in the scene. Averaging the resulting colors gives the pixel its defocus blur.
+I added a thin-lens camera to my WebGL ray tracer. For each pixel, I first find where a ray from the center of the lens intersects the focal plane. I then trace rays from different points on the aperture through that same focal point. Each ray can reflect or refract before it reaches a surface. Averaging the colors gives the pixel its defocus blur.
 
 A point on the focal plane receives consistent samples even as the lens position changes. Away from that plane, samples land at different points and spread the contribution. Increasing the sample count smooths the blur, at the cost of tracing more rays.
 
 ## Moving focus through a mirror and glass
 
-I moved the focal plane between the foreground spheres and their virtual images in a reflective surface. A separate scene added a movable glass sphere while the focal plane stayed fixed. Objects seen directly and through the glass acquire different apparent blur depending on how their rays travel. Those two cases make the benefit visible without relying on a single beauty shot.
+I moved the focal plane between the foreground spheres and their virtual images in a reflective surface. A separate scene added a movable glass sphere while the focal plane stayed fixed. Objects seen directly and through the glass acquire different apparent blur depending on how their rays travel.
 
 <ProjectMedia
   video={{ src: 'images/depth/preview.mp4', poster: 'images/depth/preview-cover.jpg', label: 'Focus changes in the WebGL ray tracer' }}
@@ -60,11 +56,11 @@ I moved the focal plane between the foreground spheres and their virtual images 
 
 ## When four buffers paid off
 
-I split a pixel's aperture samples into four groups, accumulated each group in a separate WebGL buffer, and combined their results. I compared the four-buffer and single-buffer implementations at the same total sample counts on an RTX 2060 laptop. At low counts, the cost of managing the extra passes outweighed the gain. At 160 samples per pixel, the result was close at **45 versus 44 FPS**. At 256 samples per pixel, it reached **32 versus 25 FPS**, a **28% gain** in that test.
+I split each pixel's aperture samples into four groups, accumulated each group in a separate WebGL buffer, and combined the results. I tested both layouts on a laptop with an RTX 2060, keeping the total number of samples per pixel the same for each pair of runs.
 
 <ProjectMedia
   images={[{ src: 'images/depth/buffer-benchmark.png', alt: 'Figure 8 compares frame rates at seven sample counts. Four buffers are slower at low counts, then reach 32 FPS against 25 FPS at 256 samples per pixel.', width: 794, height: 452 }]}
   caption="Figure 8 from the paper. The comparison holds sample count constant between buffer layouts at each point."
 />
 
-The benchmark helped separate two decisions. Aperture sampling fixes how focus behaves in the reflective and refractive tests. The buffer layout changes the cost of producing that result, and its usefulness depends on how much sampling the scene needs.
+At 48 samples per pixel, four buffers slowed rendering from **136 to 104 FPS**. The first measured gain came at 160 samples, from **44 to 45 FPS**. At 256 samples the frame rate rose from **25 to 32 FPS**, a **28% increase**. For this scene, I would use the single buffer at low sample counts and reserve the four-buffer version for denser sampling.

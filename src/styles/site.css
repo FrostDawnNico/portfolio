@@ -187,25 +187,6 @@ canvas {
   font-size: 14px;
   line-height: 1.7;
 }
-.project-placeholder {
-  height: 100%;
-  background: var(--surface-media);
-  padding: 10%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  color: var(--ink);
-}
-.project-placeholder span {
-  font-size: 10px;
-  letter-spacing: 0.15em;
-  font-weight: bold;
-}
-.project-placeholder strong {
-  font-size: clamp(55px, 8vw, 110px);
-  letter-spacing: -0.08em;
-  line-height: 0.8;
-}
 .about {
   display: grid;
   grid-template-columns: 1fr 1fr;

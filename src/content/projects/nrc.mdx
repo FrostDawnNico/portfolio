@@ -8,17 +8,17 @@ order: 4
 summary: "A learned radiance cache integrated into Falcor, with scene-specific initialization for difficult low-light renders."
 role: "Graphics programmer"
 focus: "Falcor / Vulkan / Path tracing"
-lead: "A path tracer can use a learned cache to estimate light from the rest of a path. My Falcor implementation exposed a failure mode in dim scenes: beyond some depth edges, the prediction collapsed to a flat patch of color."
+lead: "In a dimly lit scene, a patch of the image sometimes collapsed to a single color along a depth edge. I traced the behavior to the starting weights of the neural radiance cache."
 cover: "images/nrc/cover.jpg"
-coverAlt: "Archived Falcor render of a dim scene lit by bright cyan and yellow light sources"
-imageNote: "Archived render of a low-light test scene."
+coverAlt: "Falcor render of a dim scene lit by bright cyan and yellow light sources"
+imageNote: "A low-light test scene rendered in Falcor."
 caseStudy:
   status: "Vulkan prototype"
   contribution: "I integrated the online training and inference passes and added a scene classifier that selects the cache's initial weights."
   heroAction:
     label: "Follow the cache through the renderer"
     heading: "where-the-cache-fits-in-the-renderer"
-credits: "Developed in an engine graphics research project under the guidance of Guanrong Lian."
+credits: "I developed this prototype in a graphics practicum mentored by Guanrong Lian through the Tencent Games Elite Talent Development Program. The renderer builds on NVIDIA's Falcor framework and neural radiance caching research."
 draft: false
 links: []
 ---
@@ -27,7 +27,7 @@ links: []
 
 Path tracing gets costly when every path follows many bounces. NVIDIA's Neural Radiance Caching uses a small neural network to estimate the radiance contribution that remains at a point on the path. The renderer can use that prediction while continuing to generate samples to train the cache online.
 
-I connected those two routes in Falcor and verified the Vulkan build and execution. In the training route, traced samples supply radiance targets and update the network as the scene renders. In the inference route, the renderer queries the current network at a path vertex and incorporates its prediction into the lighting estimate. The two routes need to use compatible scene features and agree on what quantity the network is predicting.
+I integrated the training and inference passes in Falcor and ran the prototype with Vulkan. In the training route, traced samples supply radiance targets and update the network as the scene renders. In the inference route, the renderer queries the current network at a path vertex and incorporates its prediction into the lighting estimate. Both passes use the same representation of a path vertex so the network can apply what it learns from longer paths to shorter ones.
 
 <ol class="project-flow" aria-label="Radiance cache workflow">
   <li><strong>Trace paths</strong><span>Generate radiance targets from paths that continue through the scene.</span></li>
@@ -43,4 +43,4 @@ I built a scene classifier upstream of the cache. It uses image features to sele
 
 ## What changed in the test scenes
 
-I compared the scene-based initialization with reusing one starting point across scenes. In selected low-light tests, uniform-color errors appeared less often and some depth-edge artifacts faded sooner with the scene-based weights. I evaluated convergence visually in those selected scenes, so this comparison is qualitative.
+I compared the scene-based initialization with reusing one starting point across scenes. In selected low-light tests, uniform-color errors appeared less often and some depth-edge artifacts faded sooner with the scene-based weights. This comparison describes a visual change in those scenes. It does not establish a numerical speedup.

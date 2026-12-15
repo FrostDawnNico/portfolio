@@ -8,7 +8,7 @@ const groups = [
   {id:'research', number:'01', title:'Research', description:'Perceptual sampling for foveated rendering and depth of field through mirrors and glass.'},
   {id:'engineering', number:'02', title:'Engineering', description:'Unreal Engine work on networked crowds and outdoor lighting.'},
   {id:'game', number:'03', title:'Game', description:'Stylized water and effects for a multiplayer boat game.'},
-  {id:'graphics', number:'04', title:'Project', description:'Neural radiance caching in Falcor and real-time experiments in OpenGL.'},
+  {id:'graphics', number:'04', title:'Graphics', description:'Neural radiance caching in Falcor and real-time experiments in OpenGL.'},
 ] as const;
 const base=(import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/');
 ---
@@ -50,7 +50,7 @@ const base=(import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : 
           <div class="work-grid">
             {items.map((project) => <article class="work-card">
               <a class="work-card-image" href={`${base}projects/${project.id}/`} aria-label={`Explore ${project.data.title}`}>
-                <img src={`${base}${project.data.previewCover ?? (group.id === 'game' && project.data.heroCover ? project.data.heroCover : project.data.cover)}`} alt={project.data.previewCover ? (project.data.previewCoverAlt ?? project.data.coverAlt) : (group.id === 'game' && project.data.heroAlt ? project.data.heroAlt : project.data.coverAlt)} loading="lazy" />
+                <img src={`${base}${project.data.previewCover ?? project.data.cover}`} alt={project.data.previewCover ? (project.data.previewCoverAlt ?? project.data.coverAlt) : project.data.coverAlt} loading="lazy" />
                 {project.data.previewVideo && <video class="work-card-preview" data-preview-src={`${base}${project.data.previewVideo}`} muted loop playsinline preload="none" aria-hidden="true"></video>}
               </a>
               <div class="work-card-body">
@@ -75,14 +75,14 @@ const base=(import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : 
       <div class="about-life"><img src={`${base}images/about/life.webp`} alt="Zhenkai Zhong outdoors in a mountain landscape" width="1100" height="1467" loading="lazy" /></div>
     </div>
     <div>
-      <h2>Creating a future<br /><em>we all dream of<span>.</span></em></h2>
-      <p>I’m Zhenkai, a computer graphics enthusiast and game engine developer. My dream is to create the next generation of rendering and interactive experiences.</p>
-      <p>I earned a B.Eng. in Information Security from Shanghai Jiao Tong University. My experience spans graphics research, technical art for games, and engineering work including cloud rendering.</p>
+      <h2>Building worlds<br /><em>in real time<span>.</span></em></h2>
+      <p>I'm Zhenkai Zhong. I want to make immersive virtual worlds part of everyday life. I work on how those worlds look and how quickly they respond to the people inside them.</p>
+      <p>I earned a B.Eng. in Information Security from Shanghai Jiao Tong University. My work spans perceptual rendering research, technical art for games, and real-time systems in Unreal Engine.</p>
       <p class="skills">C++ / Python / Unreal Engine / OpenGL / WebGL / Vulkan / DirectX 12 / Unity</p>
       <div class="about-links"><a href="mailto:nicozhongzk@gmail.com">nicozhongzk@gmail.com ↗</a><a href="https://github.com/FrostDawnNico">GitHub ↗</a></div>
     </div>
   </section>
-  <p class="seascape-credit">Sea: <a href="https://www.shadertoy.com/view/Ms2SD1">Seascape</a> by Alexander Alekseev (TDM), 2014 · Adapted for this site · <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a> · <a href="https://github.com/FrostDawnNico/portfolio/blob/main/src/seascape.glsl">Modified shader source</a></p>
+  <p class="seascape-credit">Ocean shader · <a href="https://www.shadertoy.com/view/Ms2SD1">Seascape</a> by Alexander Alekseev (TDM), 2014 · Adapted for this site · <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a> · <a href="https://github.com/FrostDawnNico/portfolio/blob/main/src/seascape.glsl">Modified shader source</a></p>
 </Base>
 <script>
 import { readThemeRgb } from '../scripts/theme';

@@ -4,6 +4,7 @@ import '@fontsource-variable/cormorant-garamond';
 import '@fontsource-variable/cormorant-garamond/wght-italic.css';
 import '../styles/theme.css';
 import '../styles/site.css';
+import Analytics from '../components/Analytics.astro';
 
 interface Props { title?: string; description?: string; home?: boolean }
 const { title = "Zhenkai's Portfolio", description = 'Graphics research, real-time rendering, and game development by Zhenkai Zhong.', home = false } = Astro.props;
@@ -45,6 +46,7 @@ const workSections = [
     <footer>
       <span>ZHENKAI ZHONG <span class="muted">/ PORTFOLIO</span></span>
       <a href="mailto:nicozhongzk@gmail.com">Contact ↗</a>
+      <Analytics />
       <span class="muted">© 2026</span>
     </footer>
   </body>

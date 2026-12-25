@@ -188,10 +188,16 @@ for (const preview of document.querySelectorAll<HTMLVideoElement>('.work-card-pr
       else if (!shouldPlay()) preview.pause();
     }).catch(() => { if (current === request) link.classList.remove('preview-playing'); });
   };
+  // A one-shot preview should still be starting when the artwork comes into view.
+  // Once it starts, keep playing until the entire card image has left the viewport.
   const observer = new IntersectionObserver(entries => {
-    visible = entries[0].isIntersecting && (preview.loop || entries[0].intersectionRatio >= .15);
+    const entry = entries[entries.length - 1];
+    const next = entry.isIntersecting && (preview.loop || visible || entry.intersectionRatio >= .5);
+    if (next === visible) return;
+    visible = next;
     updatePreview();
-  }, {threshold: .15});
+    if (!visible && !preview.loop && preview.currentTime > 0) preview.currentTime = 0;
+  }, { threshold: preview.loop ? .15 : [0, .5] });
   observer.observe(link);
   preview.addEventListener('ended', () => link.classList.remove('preview-playing'));
   preview.addEventListener('error', () => { request++; link.classList.remove('preview-playing'); });

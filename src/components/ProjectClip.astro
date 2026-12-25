@@ -272,6 +272,23 @@ const sources = [
   .clip-full:is(:hover, :focus-visible) { color: var(--lemon-bright); }
   .clip-player :focus-visible { outline: 3px solid var(--aqua-focus); outline-offset: 3px; }
   .clip-player :is(input, .clip-full):focus-visible { outline: 2px solid white; outline-offset: -5px; }
+  /* On touch screens a persistent scrubber can hide the action. Tapping the
+     picture pauses it and restores the timeline. Tab also reveals the slider. */
+  @media (hover: none) {
+    .is-playing .clip-transport:not(:focus-within) {
+      background: none;
+      border-color: transparent;
+      pointer-events: none;
+    }
+    .is-playing .clip-transport:not(:focus-within) :is(.clip-clock, input) { opacity: 0; }
+    .is-playing .clip-transport:not(:focus-within) .clip-full {
+      pointer-events: auto;
+      height: 2.1rem;
+      background: rgb(9 35 43 / .9);
+      border-radius: .35rem;
+      border: 1px solid rgb(255 255 255 / .5);
+    }
+  }
   .clip-player:has(.clip-fallback:not([hidden])) { aspect-ratio: auto; }
   .clip-player .clip-fallback:not([hidden]) { display: block; color: white; padding: .7rem; text-decoration: underline; }
   .clip-player:fullscreen { border-radius: 0; background: black; }

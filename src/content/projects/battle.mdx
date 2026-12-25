@@ -19,11 +19,11 @@ heroVideo:
   src: "images/battle/reel.mp4"
   compactSrc: "images/battle/mobile/reel.mp4"
   label: "BattleCap gameplay, from a turn in open water to a fight in the arena"
-  time: "0:19"
-imageNote: "Follow the green ship into the arena. At 0:10, watch the hull grow as I pick up more caps."
+  time: "0:16"
+imageNote: "From 0:04 to 0:09, the green ship grows from two caps to six. Watch the trails fan out as it turns."
 caseStudy:
   status: "Released on Steam and Xbox"
-  contribution: "As a technical art intern on a team of ten, I helped build and maintain our stylized rendering pipeline in Unity. I also made combat VFX, fog, animations and 3D UI."
+  contribution: "As a technical art intern on a team of ten, I helped build and maintain our stylized rendering pipeline in Unity. I made effects ranging from laser fire to toxic fog."
   heroAction:
     label: "How I built the wakes"
     heading: "one-wake-per-cap"
@@ -32,44 +32,68 @@ links: []
 ---
 
 import BattleClips from '../../components/BattleClips.astro';
+import BattleStrip from '../../components/BattleStrip.astro';
 import WakeProfile from '../../components/WakeProfile.astro';
-import SplashSequence from '../../components/SplashSequence.astro';
 import ProjectMedia from '../../components/ProjectMedia.astro';
 
 ## One wake per cap
 
-Picking up a cap changes the shape of the hull. Our designers wanted each turn to be easy to read, even with four players fighting on the same screen. I worked with the artists to make the wakes stand out against the water.
+Picking up a cap can change the shape of a ship mid-turn. With four ships on screen, our designers wanted a clear cue for each heading. I worked with the artists to make the wakes stand out against the water.
 
 <BattleClips clips={[
   { file: 'single', time: '0:03', title: 'One cap', caption: 'Fresh ripples form close to the cap. The older ones spread out and fade, tracing the turn.' },
-  { file: 'assembled', time: '0:05', title: 'Six caps', caption: 'As I pick up more caps, the outer ones leave pale streaks on either side of the bright central ripples.' }
+  { file: 'assembled', time: '0:03', title: 'Growing to six caps', caption: 'A closer look at the turn at 0:08 in the reel. The outer caps leave pale streaks on either side of the bright central ripples.' }
 ]} />
 
 ### Making a wake part of the water
 
-A simple textured wake produced **alpha-blending artifacts** against the translucent water. A particle-heavy version was too expensive to render for every cap in a crowded match.
+A simple textured wake produced **alpha-blending artifacts** where it overlapped the translucent sea. A particle-heavy version was too expensive to render for every cap in a crowded match.
 
-I built each wake from a few lightweight effects, combining components from a VFX library with custom shaders. In this version, the blending artifacts we saw with the textured wake were gone.
+I built each wake from a few lightweight effects, combining components from a VFX library with custom shaders. The blending artifacts disappeared in this version.
 
 <WakeProfile />
 
-A cap can ride a crest while the end of its wake is still in a trough. I sampled the **wave displacement** at each point where I placed an effect, using the same real-time data as the water vertex shader. Each part of the trail could then rise and fall with the water beneath it.
+A cap can ride a crest while the end of its wake is still in a trough. To keep the trail on the surface, I sampled **wave displacement** at the position of each element, using the same real-time data that drove the water vertex shader.
 
-I also **batched similar wake effects across ships** to reduce rendering overhead. The team approved this version and we shipped it.
+A fully built ship still needed 20 sets of those effects. I **batched similar wake elements across ships** to reduce rendering overhead. The team approved this version and we shipped it.
+
+<BattleClips clips={[
+  { file: 'boost', time: '0:03', title: 'A burst of speed', caption: 'For the boost, I added two bright streaks behind the ship, white rings around the hull and speed lines at the edges of the screen. The streaks fade back into the regular wake.' }
+]} />
 
 ## Combat and water effects
 
-I helped design the splashes, weapon plumes, explosions and whirlpools in these clips and handled most of their production in Unity.
+Before you buy a weapon cap, you get a preview through the glass. I made the miniature effects inside the dispensers for all three weapon families.
 
-<SplashSequence />
-
-<BattleClips clips={[
-  { file: 'plume', time: '0:04', title: 'Weapon fire', caption: 'As the ship pivots, the blue plume sweeps across the red one. You can still see the pointed tips of the flames where they overlap.' },
-  { file: 'burst', time: '0:04', title: 'Explosion', caption: 'A burst of sparks gives way to black smoke. As it clears, loose caps and bubbles come back into view.' }
+<BattleStrip frames={[
+  { file: 'dispenser-flame', label: 'Flame', alt: 'Blue flames rising inside a red dispenser', width: 300, height: 240 },
+  { file: 'dispenser-arc', label: 'Arcing shots', alt: 'A small orange burst of sparks and black smoke behind the glass', width: 490, height: 392 },
+  { file: 'dispenser-line', label: 'Straight shots', alt: 'Thin violet beams crossing inside the chamber', width: 370, height: 296 }
 ]} />
 
+Three identical caps combine into a higher-tier weapon. I made effects for the flamethrower, mortar and laser.
+
 <BattleClips clips={[
-  { file: 'vortex', time: '0:03', title: 'Inside the whirlpool', caption: 'The broad streaks of foam show the spin. In the gaps you can still pick out the green ship and the curved wall below it.' }
+  { file: 'plume', time: '0:04', title: 'Flamethrower', caption: 'The highest tier burns blue. As the ship turns, the pointed tips of the flames sweep across the red plume.' },
+  { file: 'laser', time: '0:03', title: 'Laser', caption: 'I made the beams for the defense tower and the top-tier laser cap. In the second shot, the red ship fires from the whirlpool on the left.' }
+]} />
+
+<BattleStrip frames={[
+  { file: 'splash-1', label: '0.00 s', alt: 'White spray appears inside a red targeting circle', width: 384, height: 300 },
+  { file: 'splash-2', label: '0.15 s', alt: 'Water rises above the surface as two bright rings form', width: 384, height: 300 },
+  { file: 'splash-3', label: '0.60 s', alt: 'The spray subsides and the outer ring widens', width: 384, height: 300 }
+]} caption={{ title: 'One splash in three frames.', text: 'I worked with the team on the splash effect. The white spray falls away almost immediately, but the rings linger where the shot landed.' }} />
+
+### Effects across the arena
+
+At 0:13 in the reel, a blast briefly hides the whirlpool. I helped design the explosions and whirlpools and built most of those effects in Unity.
+
+<BattleClips clips={[
+  { file: 'vortex', time: '0:03', title: 'Inside the whirlpool', caption: 'The broad bands of foam show the spin. Through the gaps you can still see the green ship and the curved wall underwater.' },
+  { stills: [
+    { file: 'repair', alt: 'Green crosses appear on a ship leaving a repair station', width: 458, height: 526 },
+    { file: 'fog', alt: 'Skulls drifting in purple fog between two beaches', width: 278, height: 320 }
+  ], title: 'Repairs and poison', caption: 'In Monster War, I made the repair effect and the toxic fog. Green crosses follow the ship away from the station, while skulls drift over the hazard.' }
 ]} />
 
 ## The released game

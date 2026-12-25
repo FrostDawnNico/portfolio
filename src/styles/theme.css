@@ -1,6 +1,6 @@
 /* Edit this palette to retheme the website; canvas and ocean read the hex colors on page load. */
 :root {
-  --color-white:#ffffff; --ink:#17363c; --muted:#5d7d80; --aqua-subtle:#719795;
+  --color-white:#ffffff; --ink:#17363c; --muted:#517175; --aqua-subtle:#719795;
   --paper:#f5fbfc; --line:#b9dce0;
   --surface-media-rgb:225 245 248; --surface-media:rgb(var(--surface-media-rgb));
   --surface-page-rgb:248 252 253; --surface-hero-rgb:249 253 253;

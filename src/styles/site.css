@@ -222,7 +222,7 @@ footer {
   letter-spacing: 0.08em;
 }
 .muted {
-  color: var(--aqua-subtle);
+  color: var(--aqua-label);
 }
 @media (max-width: 760px) {
   .header {
@@ -941,6 +941,17 @@ nav a:hover,
 }
 .work-group--game .work-card-body {
   padding: 0;
+}
+.work-group--game .group-heading > p,
+.work-group--game .work-card-body > p {
+  font-size: 0.92rem;
+}
+.work-group--game .work-card-meta {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.work-group--game .work-card-footer {
+  font-size: 0.75rem;
 }
 .work-group--game .work-card h4 {
   font-size: clamp(40px, 4vw, 58px);

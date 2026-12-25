@@ -3,36 +3,79 @@ title: "BattleCap"
 group: "game"
 groupOrder: 1
 category: "GAME DEVELOPMENT · TECHNICAL ART"
-period: "2023 and 2024"
+period: "Feb‑Jul\u00a02023 · Jun‑Jul\u00a02024"
 order: 3
-summary: "Water effects, animation, and 3D UI for a multiplayer party game built in Unity."
+summary: "I built the wakes for warships made of up to 20 bottle caps. Each cap leaves a trail that follows the waves as the ship turns."
 role: "Technical art intern"
-focus: "Unity / Stylized water / Visual effects"
-lead: "In BattleCap, a boat's wake shows where it has been and which way it is turning. With up to four players on screen, that trail has to stand out without hiding the water underneath."
+focus: "Unity / Shaders / VFX"
+lead: "A round bottle cap has no obvious bow. In BattleCap, players build warships from up to 20 caps. I gave each cap a wake so you can tell which way the ship is moving."
 cover: "images/battle/hero.jpg"
-coverAlt: "Official BattleCap artwork showing toy-like ships on stylized water"
-imageNote: "Official release artwork by the BattleCap team."
+coverAlt: "BattleCap release artwork showing a yellow ship firing across the waves"
+previewVideo: "images/battle/preview.mp4"
+previewCover: "images/battle/preview.webp"
+previewCoverAlt: "Pale trails curl behind a green ship made of three bottle caps"
+heroCover: "images/battle/reel.webp"
+heroVideo:
+  src: "images/battle/reel.mp4"
+  compactSrc: "images/battle/mobile/reel.mp4"
+  label: "BattleCap gameplay, from a turn in open water to a fight in the arena"
+  time: "0:19"
+imageNote: "Follow the green ship into the arena. At 0:10, watch the hull grow as I pick up more caps."
 caseStudy:
-  status: "Released"
-  contribution: "As a technical art intern at MechAlmond Productions, I maintained the stylized rendering pipeline and adapted visual effects to the translucent water surface."
+  status: "Released on Steam and Xbox"
+  contribution: "As a technical art intern on a team of ten, I helped build and maintain our stylized rendering pipeline in Unity. I also made combat VFX, fog, animations and 3D UI."
   heroAction:
-    label: "Read about the water effects"
-    heading: "making-a-wake-part-of-the-water"
-credits: "MechAlmond Productions developed and published BattleCap. The release artwork and gameplay footage show the team's work."
+    label: "How I built the wakes"
+    heading: "one-wake-per-cap"
 draft: false
-links:
-  - label: "Watch gameplay"
-    url: "https://www.bilibili.com/video/BV1BRKoeMExG/"
-  - label: "View the game on Steam"
-    url: "https://store.steampowered.com/app/2885480/"
+links: []
 ---
 
-## Making a wake part of the water
+import BattleClips from '../../components/BattleClips.astro';
+import WakeProfile from '../../components/WakeProfile.astro';
+import SplashSequence from '../../components/SplashSequence.astro';
+import ProjectMedia from '../../components/ProjectMedia.astro';
 
-The wake has two jobs. Its outline needs to stay visible when the camera pulls back, and the water needs to show through it when the boat turns. A bright, opaque streak can make the direction easy to read but makes the wake look pasted onto the surface.
+## One wake per cap
 
-I adjusted how the surface effects blended with the water in Unity. I checked the result from the gameplay camera, where wakes from several boats can overlap. My other work on the game included animation and 3D UI.
+Picking up a cap changes the shape of the hull. Our designers wanted each turn to be easy to read, even with four players fighting on the same screen. I worked with the artists to make the wakes stand out against the water.
+
+<BattleClips clips={[
+  { file: 'single', time: '0:03', title: 'One cap', caption: 'Fresh ripples form close to the cap. The older ones spread out and fade, tracing the turn.' },
+  { file: 'assembled', time: '0:05', title: 'Six caps', caption: 'As I pick up more caps, the outer ones leave pale streaks on either side of the bright central ripples.' }
+]} />
+
+### Making a wake part of the water
+
+A simple textured wake produced **alpha-blending artifacts** against the translucent water. A particle-heavy version was too expensive to render for every cap in a crowded match.
+
+I built each wake from a few lightweight effects, combining components from a VFX library with custom shaders. In this version, the blending artifacts we saw with the textured wake were gone.
+
+<WakeProfile />
+
+A cap can ride a crest while the end of its wake is still in a trough. I sampled the **wave displacement** at each point where I placed an effect, using the same real-time data as the water vertex shader. Each part of the trail could then rise and fall with the water beneath it.
+
+I also **batched similar wake effects across ships** to reduce rendering overhead. The team approved this version and we shipped it.
+
+## Combat and water effects
+
+I helped design the splashes, weapon plumes, explosions and whirlpools in these clips and handled most of their production in Unity.
+
+<SplashSequence />
+
+<BattleClips clips={[
+  { file: 'plume', time: '0:04', title: 'Weapon fire', caption: 'As the ship pivots, the blue plume sweeps across the red one. You can still see the pointed tips of the flames where they overlap.' },
+  { file: 'burst', time: '0:04', title: 'Explosion', caption: 'A burst of sparks gives way to black smoke. As it clears, loose caps and bubbles come back into view.' }
+]} />
+
+<BattleClips clips={[
+  { file: 'vortex', time: '0:03', title: 'Inside the whirlpool', caption: 'The broad streaks of foam show the spin. In the gaps you can still pick out the green ship and the curved wall below it.' }
+]} />
 
 ## The released game
 
-The team released BattleCap on Steam in December 2024. The game won **Silver in the Industry Track** and **Best Multiplayer Interaction** in Tencent's 2024 game creation competition.
+<p id="project-resources">MechAlmond Productions developed BattleCap. The game launched on [Steam](https://store.steampowered.com/app/2885480/) in December 2024 and on [Xbox](https://www.xbox.com/en-US/games/store/battlecap/9N27DH1V3CCQ) in July 2025. The team won **Silver in the Industry Track** and **Best Multiplayer Interaction** at the [2024 Tencent Global Game Creation Competition](https://www.geekpark.net/news/343458) (coverage in Chinese).</p>
+
+<ProjectMedia images={[
+  { src: 'images/battle/hero.jpg', alt: 'A yellow bottle cap ship cuts through a wave as rockets fly overhead', width: 1920, height: 620 }
+]} caption="Official artwork by the BattleCap team. I recorded the clips in the released game, playing Monster War solo and Party Battle against three bots." />

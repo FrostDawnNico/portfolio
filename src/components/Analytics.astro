@@ -68,8 +68,8 @@ const origin = 'https://frostdawnnico.github.io';
       tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
       document.head.append(tag);
 
-      // Only project demos have controls. Hover previews should never count.
-      for (const video of document.querySelectorAll<HTMLVideoElement>('.project-media video[controls]')) {
+      // Detail players can hide native controls behind a poster. Exclude home previews.
+      for (const video of document.querySelectorAll<HTMLVideoElement>('.project-media video')) {
         const metadata = { video_title: video.getAttribute('aria-label'), video_provider: 'html5' };
         video.addEventListener('playing', () => gtag('event', 'video_start', metadata), { once: true });
         video.addEventListener('ended', () => gtag('event', 'video_complete', metadata), { once: true });

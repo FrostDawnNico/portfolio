@@ -1,0 +1,44 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const frames = [
+  ['0.00', 'White spray appears in a red target circle'],
+  ['0.15', 'Water rises above the surface as two bright rings form'],
+  ['0.60', 'The spray subsides and the outer ring widens'],
+];
+---
+<figure>
+  <div class="filmstrip">
+    {frames.map(([time, alt], i) => (
+      <div>
+        <img src={`${base}images/battle/splash-${i + 1}.webp`} alt={alt}
+          loading="lazy" decoding="async" width="384" height="300" />
+        <span>{time} s</span>
+      </div>
+    ))}
+  </div>
+  <figcaption><strong>One splash in close-up.</strong> The spray falls away in a fraction of a second. The rings linger, marking where the shot landed.</figcaption>
+</figure>
+<style>
+  figure { margin: 1.6rem 0 2.05rem; }
+  .filmstrip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(.28rem, 1vw, .65rem);
+  }
+  img { width: 100%; border-radius: .25rem; }
+  span {
+    display: block;
+    color: var(--aqua-label);
+    font-size: .78rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    margin-top: .28rem;
+  }
+  figcaption {
+    color: var(--aqua-label);
+    font-size: .91rem;
+    line-height: 1.6;
+    margin-top: .4rem;
+  }
+  strong { color: var(--ink); }
+</style>

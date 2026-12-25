@@ -1,0 +1,279 @@
+---
+interface Props {
+  src: string;
+  compactSrc?: string;
+  poster: string;
+  label: string;
+  time: string;
+  hero?: boolean;
+  right?: boolean;
+}
+const { src, compactSrc, poster, label, time, hero, right } = Astro.props;
+// Progressive enhancement for browsers supporting lazy video posters.
+const posterLoading = hero ? {} : { loading: 'lazy' as const };
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const screen = { width: 1280, height: 720, poster: base + poster, 'aria-label': label, ...posterLoading };
+const sources = [
+  ...(compactSrc ? [{ src: base + compactSrc, media: '(max-width: 35rem)' }] : []),
+  { src: base + src },
+];
+---
+
+<div class:list={['project-media', 'clip-player', { 'clip-right': right }]}>
+  <noscript>
+    <video controls playsinline muted preload="none" {...screen}>
+      {sources.map(source => <source {...source} type="video/mp4" />)}
+      <a href={base + src}>Watch {label}</a>
+    </video>
+  </noscript>
+  <video hidden playsinline muted preload="none" {...screen}></video>
+  <template>{sources.map(source => <source {...source} type="video/mp4" />)}</template>
+  <div class="clip-ui" hidden>
+    <div class="clip-notes"><slot /></div>
+    <span class="clip-status" role="status"></span>
+    <button class="clip-toggle" type="button" aria-label={hero ? `Play reel · ${time}, ${label}` : `Play ${time}, ${label}`}>
+      <span>
+        <svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true">
+          <path class="play-icon" d="M1 1 11 7 1 13Z" />
+          <path class="pause-icon" d="M1 1h3.5v12H1zM7.5 1H11v12H7.5z" />
+        </svg>
+        <span class="clip-time">{hero && 'Play reel · '}{time}</span>
+      </span>
+    </button>
+    <div class="clip-transport" hidden>
+      <span class="clip-clock" aria-hidden="true"></span>
+      <input type="range" min="0" step="0.05" value="0" aria-label={`Seek in ${label}`} />
+      <button class="clip-full" type="button" aria-label={`Full screen — ${label}`} hidden>
+        <svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true">
+          <path d="M7 2H2v5m11-5h5v5M2 13v5h5m11-5v5h-5" />
+        </svg>
+      </button>
+    </div>
+  </div>
+  <a class="clip-fallback" hidden href={base + src}>Open {label} as an MP4</a>
+</div>
+
+<script>
+  const players = document.querySelectorAll<HTMLElement>('.clip-player');
+  for (const player of players) {
+    const video = player.querySelector('video')!;
+    const sources = player.querySelector('template')!.content;
+    const ui = player.querySelector<HTMLElement>('.clip-ui')!;
+    const toggle = ui.querySelector('button')!;
+    const status = ui.querySelector<HTMLElement>('.clip-status')!;
+    const transport = ui.querySelector<HTMLElement>('.clip-transport')!;
+    const clock = transport.querySelector('span')!;
+    const seek = transport.querySelector('input')!;
+    const full = transport.querySelector('button')!;
+    const fallback = player.querySelector<HTMLAnchorElement>('.clip-fallback')!;
+    const playLabel = toggle.getAttribute('aria-label')!;
+    const title = video.getAttribute('aria-label');
+    let waitTimer = 0;
+    const clearStatus = () => {
+      window.clearTimeout(waitTimer);
+      status.textContent = '';
+    };
+    const native = () => {
+      clearStatus();
+      ui.hidden = true;
+      video.controls = true;
+      fallback.hidden = !video.error && video.networkState !== video.NETWORK_NO_SOURCE;
+    };
+    // On phones the native transport can cover most of a three-second shot.
+    // Keep the picture unobstructed and preserve native controls without JS.
+    const setPlaying = (active: boolean) => {
+      player.classList.toggle('is-playing', active);
+      toggle.setAttribute('aria-label', active ? `Pause ${title}` : playLabel);
+    };
+    const setPosition = () => {
+      if (!Number.isFinite(video.duration)) return;
+      clock.textContent = video.currentTime.toFixed(2) + ' s';
+      seek.max = String(video.duration);
+      seek.value = String(video.currentTime);
+      seek.setAttribute('aria-valuetext', `${video.currentTime.toFixed(2)} of ${video.duration.toFixed(2)} seconds`);
+    };
+    // Let play() restart a finished video. Calling load() here can re-fetch
+    // the clip and re-enable its transport while the poster is on screen.
+    const restorePoster = () => {
+      if (!video.ended || document.fullscreenElement === player || document.pictureInPictureElement === video) return;
+      if (transport.contains(document.activeElement)) toggle.focus({ preventScroll: true });
+      transport.hidden = true;
+      player.classList.remove('has-started');
+      ui.style.backgroundImage = `url("${video.poster}")`;
+    };
+    toggle.addEventListener('click', () => {
+      if (!video.paused) { video.pause(); return; }
+      // Some browsers fetch a full clip even with preload="none".
+      // Bind the sources only on the first play, within the user gesture.
+      if (sources.childElementCount) video.append(sources);
+      video.play().catch((error) => { if (error.name !== 'AbortError') native(); });
+    });
+    video.addEventListener('play', () => {
+      for (const other of players) {
+        if (other !== player) other.querySelector('video')!.pause();
+      }
+      ui.style.backgroundImage = '';
+      player.classList.add('has-started');
+      setPosition();
+      transport.hidden = !Number.isFinite(video.duration);
+      setPlaying(true);
+    });
+    video.addEventListener('loadedmetadata', () => {
+      setPosition();
+      transport.hidden = !player.classList.contains('has-started');
+    });
+    video.addEventListener('waiting', () => {
+      clearStatus();
+      waitTimer = window.setTimeout(() => {
+        if (!video.paused) status.textContent = 'Loading…';
+      }, 400);
+    });
+    video.addEventListener('timeupdate', setPosition);
+    video.addEventListener('playing', clearStatus);
+    video.addEventListener('pause', () => {
+      clearStatus();
+      setPlaying(false);
+    });
+    seek.addEventListener('input', () => { video.currentTime = seek.valueAsNumber; });
+    seek.addEventListener('keydown', (event) => {
+      if (event.key === ' ') {
+        event.preventDefault();
+        if (!event.repeat) toggle.click();
+      }
+    });
+    video.addEventListener('ended', () => {
+      setPlaying(false);
+      restorePoster();
+    });
+    video.addEventListener('leavepictureinpicture', restorePoster);
+    if (document.fullscreenEnabled && player.requestFullscreen) {
+      full.hidden = false;
+      full.addEventListener('click', async () => {
+        try {
+          if (document.fullscreenElement === player) await document.exitFullscreen();
+          else await player.requestFullscreen();
+        } catch { native(); }
+      });
+      document.addEventListener('fullscreenchange', () => {
+        restorePoster();
+        full.setAttribute('aria-label', document.fullscreenElement === player ? 'Exit full screen' : `Full screen — ${title}`);
+      });
+    } else if ('webkitEnterFullscreen' in video && typeof video.webkitEnterFullscreen === 'function') {
+      const expand = video.webkitEnterFullscreen.bind(video);
+      full.hidden = false;
+      full.addEventListener('click', () => { try { expand(); } catch { native(); } });
+    }
+    video.addEventListener('error', native);
+    // With <source> children the final failure can be raised on the source.
+    sources.querySelector('source:last-of-type')?.addEventListener('error', () => {
+      native();
+      fallback.hidden = false;
+    });
+    video.hidden = false;
+    ui.hidden = false;
+  }
+</script>
+
+<style>
+  .project-media.clip-player {
+    position: relative;
+    margin: 0;
+    border-radius: .45rem;
+    background: var(--ink);
+    aspect-ratio: 16 / 9;
+    color: white;
+  }
+  .clip-player video[hidden] { display: none; }
+  .clip-player video {
+    display: block;
+    border-radius: inherit;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+  .clip-ui, .clip-toggle {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+  }
+  .clip-ui { --pad: clamp(.28rem, 1vw, .65rem); background: center / cover no-repeat; }
+  button {
+    appearance: none;
+    border: none;
+    color: inherit;
+    background: none;
+    cursor: pointer;
+    padding: 0;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .clip-status:not(:empty) {
+    position: absolute;
+    left: var(--pad);
+    top: var(--pad);
+    padding: .3rem .55rem;
+    color: white;
+    background: rgb(9 35 43 / .88);
+    border-radius: .3rem;
+    font-size: .8rem;
+    pointer-events: none;
+  }
+  .clip-toggle > span {
+    background: rgb(9 35 43 / .9);
+    border: 1px solid rgb(255 255 255 / .5);
+    border-radius: .35rem;
+    position: absolute;
+    left: var(--pad);
+    bottom: var(--pad);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 2.1rem;
+    min-width: 2.1rem;
+    padding: .48rem .68rem;
+    gap: .5rem;
+    font: 750 .8rem/1 "Manrope Variable", Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .clip-right:not(.has-started) .clip-toggle > span { left: auto; right: var(--pad); }
+  .pause-icon, .is-playing .play-icon, .has-started :is(.clip-notes, .clip-time) { display: none; }
+  .is-playing .pause-icon { display: block; }
+  .clip-transport:not([hidden]) {
+    position: absolute;
+    inset: auto var(--pad) var(--pad) calc(var(--pad) + 2.45rem);
+    display: flex;
+    align-items: center;
+    height: 2.1rem;
+    border-radius: .35rem;
+    padding-left: .6rem;
+    background: rgb(9 35 43 / .88);
+    border: 1px solid rgb(255 255 255 / .5);
+    gap: .4rem;
+  }
+  .clip-clock {
+    text-align: center;
+    min-width: 3.75em;
+    font: 650 .76rem/1 "Manrope Variable", Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  input, .clip-full { height: 2.75rem; }
+  input {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    accent-color: var(--color-white);
+    cursor: pointer;
+  }
+  .clip-full { width: 2.75rem; flex-shrink: 0; }
+  .clip-full svg { display: block; margin: auto; }
+  .clip-toggle:is(:hover, :focus-visible) > span { background: var(--aqua-hover); }
+  .clip-full:is(:hover, :focus-visible) { color: var(--lemon-bright); }
+  .clip-player :focus-visible { outline: 3px solid var(--aqua-focus); outline-offset: 3px; }
+  .clip-player :is(input, .clip-full):focus-visible { outline: 2px solid white; outline-offset: -5px; }
+  .clip-player:has(.clip-fallback:not([hidden])) { aspect-ratio: auto; }
+  .clip-player .clip-fallback:not([hidden]) { display: block; color: white; padding: .7rem; text-decoration: underline; }
+  .clip-player:fullscreen { border-radius: 0; background: black; }
+  .clip-player:fullscreen video { height: 100%; object-fit: contain; }
+</style>

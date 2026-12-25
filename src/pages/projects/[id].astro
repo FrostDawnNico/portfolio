@@ -2,6 +2,7 @@
 import type { InferGetStaticPropsType } from 'astro';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import ProjectClip from '../../components/ProjectClip.astro';
 import '../../styles/project-detail.css';
 
 export async function getStaticPaths() {
@@ -53,7 +54,11 @@ const heroJump = heroAction && (
       </div>
       {detailCover && (
         <figure class="project-hero-media">
-          <img src={`${base}${detailCover}`} alt={detailAlt} fetchpriority="high" />
+          {p.heroVideo ? (
+            <ProjectClip {...p.heroVideo} poster={detailCover} hero />
+          ) : (
+            <img src={`${base}${detailCover}`} alt={detailAlt} fetchpriority="high" />
+          )}
           {hasComparison ? (
             <figcaption class="project-comparison-caption">
               <dl class="project-comparison-key">

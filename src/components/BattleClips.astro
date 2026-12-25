@@ -1,0 +1,93 @@
+---
+import ProjectClip from './ProjectClip.astro';
+
+interface Props {
+  clips: { file: string; title: string; caption: string; time: string }[];
+}
+const { clips } = Astro.props;
+---
+<div class:list={['battle-clips', { feature: clips.length === 1 }]}>
+  {clips.map(({ file, title, caption, time }) => (
+    <figure>
+      <ProjectClip src={`images/battle/${file}.mp4`} compactSrc={`images/battle/mobile/${file}.mp4`}
+        poster={`images/battle/${file}.webp`}
+        label={`BattleCap — ${title}`} time={time} right={file === 'single'}>
+        {file === 'single' && (
+          <div class="wake-notes" aria-hidden="true">
+            <svg viewBox="0 0 960 540" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M145 144 V203 L255 295 M420 144 V196 L409 265" />
+            </svg>
+            <span>Fading</span><span>Fresh</span>
+          </div>
+        )}
+        {file === 'assembled' && (
+          <div class="wake-notes outer-trails" aria-hidden="true">
+            <svg viewBox="0 0 960 540" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M222 108 V128 L269 173 M182 319 L240 307 L305 307" />
+            </svg>
+            <span>Outer trail</span><span>Ripples</span>
+          </div>
+        )}
+      </ProjectClip>
+      <figcaption><strong>{title}</strong>{caption}</figcaption>
+    </figure>
+  ))}
+</div>
+<style>
+  .battle-clips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.8rem 1.2rem;
+    margin-block: 1.65rem 2rem;
+  }
+  .battle-clips.feature { display: block; }
+  figure { margin: 0; min-width: 0; }
+  figcaption {
+    color: var(--aqua-label);
+    margin-top: .75rem;
+    font-size: .91rem;
+    line-height: 1.6;
+  }
+  strong {
+    display: block;
+    color: var(--ink);
+    margin-bottom: .22rem;
+    font-size: 1.04rem;
+    line-height: 1.4;
+  }
+  .wake-notes {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: #082f38;
+    container-type: inline-size;
+    filter: drop-shadow(0 0 1px rgb(255 255 255 / .65));
+  }
+  .wake-notes svg { width: 100%; height: 100%; }
+  .wake-notes span {
+    position: absolute;
+    left: 15.1%;
+    bottom: 75%;
+    transform: translateX(-50%);
+    font-size: clamp(.72rem, 3.15cqw, 1rem);
+    line-height: 1.35;
+    font-weight: 750;
+  }
+  .wake-notes span + span { left: 43.75%; }
+  .outer-trails { color: white; filter: drop-shadow(0 1px 2px #0b343c); }
+  .outer-trails span { left: 23.1%; bottom: 81%; }
+  .outer-trails span + span { left: 11%; bottom: 37%; }
+  @media (min-width: 62rem) {
+    .feature figure {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+      gap: clamp(1.2rem, 2.4vw, 2.25rem);
+      align-items: center;
+    }
+    .feature figcaption { margin-top: 0; }
+    .feature strong { font-size: 1.17rem; margin-bottom: .55rem; }
+  }
+  @media (max-width: 41rem) {
+    .battle-clips { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

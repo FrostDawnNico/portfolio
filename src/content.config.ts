@@ -21,6 +21,12 @@ const projects = defineCollection({
     coverAlt: z.string().default(""),
     heroCover: z.string().optional(),
     heroAlt: z.string().optional(),
+    heroVideo: z.object({
+      src: z.string(),
+      compactSrc: z.string().optional(),
+      label: z.string(),
+      time: z.string(),
+    }).optional(),
     imageNote: z.string().optional(),
     caseStudy: z.object({
       contribution: z.string(),

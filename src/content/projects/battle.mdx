@@ -5,27 +5,27 @@ groupOrder: 1
 category: "GAME DEVELOPMENT · TECHNICAL ART"
 period: "Feb‑Jul\u00a02023 · Jun‑Jul\u00a02024"
 order: 3
-summary: "I built the wakes for warships made of up to 20 bottle caps. Each cap leaves a trail that follows the waves as the ship turns."
+summary: "Players build ships from bottle caps and steal each other's weapons. I made the ships' wakes and weapon effects in Unity."
 role: "Technical art intern"
 focus: "Unity / Shaders / VFX"
-lead: "A round bottle cap has no obvious bow. In BattleCap, players build warships from up to 20 caps. I gave each cap a wake so you can tell which way the ship is moving."
+lead: "In this party game for up to four players, you build a warship out of bottle caps. Knock a laser off a friend's ship and you can fire it right back."
 cover: "images/battle/hero.jpg"
 coverAlt: "BattleCap release artwork showing a yellow ship firing across the waves"
 previewVideo: "images/battle/preview.mp4"
 previewCover: "images/battle/preview.webp"
-previewCoverAlt: "Pale trails curl behind a green ship made of three bottle caps"
+previewCoverAlt: "Three ships chase a single red bottle cap as shells arc across the water"
 heroCover: "images/battle/reel.webp"
 heroVideo:
   src: "images/battle/reel.mp4"
   compactSrc: "images/battle/mobile/reel.mp4"
-  label: "BattleCap gameplay, from a turn in open water to a fight in the arena"
-  time: "0:16"
-imageNote: "From 0:04 to 0:09, the green ship grows from two caps to six. Watch the trails fan out as it turns."
+  label: "Two ships race for loose caps. In a second duel, a lone red cap dodges twin lasers and takes them from a larger ship."
+  time: "0:11"
+imageNote: "Two duels from our team's competition trailer. The final shot is slowed down."
 caseStudy:
   status: "Released on Steam and Xbox"
-  contribution: "As a technical art intern on a team of ten, I helped build and maintain our stylized rendering pipeline in Unity. I made effects ranging from laser fire to toxic fog."
+  contribution: "As a technical art intern on a team of ten, I gave each bottle cap its own wake, wrote shaders and made weapon and arena effects in Unity."
   heroAction:
-    label: "How I built the wakes"
+    label: "How I made the wakes"
     heading: "one-wake-per-cap"
 draft: false
 links: []
@@ -36,70 +36,85 @@ import BattleStrip from '../../components/BattleStrip.astro';
 import WakeProfile from '../../components/WakeProfile.astro';
 import ProjectMedia from '../../components/ProjectMedia.astro';
 
-## One wake per cap
+## <span id="when-a-ship-splits-in-two" style="scroll-margin-block-start: inherit">One wake per cap</span>
 
-Picking up a cap can change the shape of a ship mid-turn. With four ships on screen, our designers wanted a clear cue for each heading. I worked with the artists to make the wakes stand out against the water.
+A round bottle cap has no obvious bow. Even on a larger ship, a single hit can change the whole silhouette.
+
+<BattleStrip frames={[
+  { file: 'duel-1', label: 'Red charges', alt: 'A single red cap heads toward the middle of a blue ship with twin laser cannons', width: 600, height: 492 },
+  { file: 'duel-2', label: 'Steals the guns', alt: 'The upper cluster, including both laser cannons, has snapped onto the red ship', width: 600, height: 492 },
+  { file: 'duel-3', label: 'Fires back', alt: 'The red ship fires the twin beams at the remaining blue caps', width: 600, height: 492 }
+]} />
+
+Our designers wanted players to see at a glance which way all four ships were moving. I worked with the artists to make the wakes stand out against the water.
 
 <BattleClips clips={[
-  { file: 'single', time: '0:03', title: 'One cap', caption: 'Fresh ripples form close to the cap. The older ones spread out and fade, tracing the turn.' },
-  { file: 'assembled', time: '0:03', title: 'Growing to six caps', caption: 'A closer look at the turn at 0:08 in the reel. The outer caps leave pale streaks on either side of the bright central ripples.' }
+  { file: 'single', time: '0:03', title: 'One cap', caption: 'New ripples form close to the cap. The older arcs spread out and fade as the ship turns.' },
+  { file: 'assembled', time: '0:03', title: 'Three caps', caption: 'Thin streaks trail the two outer caps. As the ship turns, you can still see its old course in the water.' }
 ]} />
 
 ### Making a wake part of the water
 
-A simple textured wake produced **alpha-blending artifacts** where it overlapped the translucent sea. A particle-heavy version was too expensive to render for every cap in a crowded match.
+A simple textured wake left **alpha-blending artifacts** on the rolling, translucent sea. A dense particle trail cost too much to render on every cap.
 
-I built each wake from a few lightweight effects, combining components from a VFX library with custom shaders. The blending artifacts disappeared in this version.
+I split each wake into a few lightweight effects from a VFX library and wrote custom shaders for them. That let me place different parts of the same wake at different heights.
 
-<WakeProfile />
+<WakeProfile>
 
-A cap can ride a crest while the end of its wake is still in a trough. To keep the trail on the surface, I sampled **wave displacement** at the position of each element, using the same real-time data that drove the water vertex shader.
+When a cap rides over a crest, the tail of its wake can still be in a trough. I sampled the **wave displacement** at the position of each effect, using the same real-time data as the vertex shader for the water.
 
-A fully built ship still needed 20 sets of those effects. I **batched similar wake elements across ships** to reduce rendering overhead. The team approved this version and we shipped it.
+The wake followed the surface without the blending artifacts. This is the version our team shipped.
 
-<BattleClips clips={[
-  { file: 'boost', time: '0:03', title: 'A burst of speed', caption: 'For the boost, I added two bright streaks behind the ship, white rings around the hull and speed lines at the edges of the screen. The streaks fade back into the regular wake.' }
+</WakeProfile>
+
+<BattleClips layout="feature" clips={[
+  { file: "fleet", time: "0:03", title: "When wakes overlap", caption: "With up to 20 caps per ship, even a few effects per cap added up. I batched similar wake elements across ships to reduce rendering overhead.", description: "Three ships turn across the same stretch of water and leave overlapping trails." }
 ]} />
 
-## Combat and water effects
+## <span id="combat-and-water-effects" style="scroll-margin-block-start: inherit">From dispenser to deck</span>
 
-Before you buy a weapon cap, you get a preview through the glass. I made the miniature effects inside the dispensers for all three weapon families.
+All three weapon dispensers have the same red casing. I made the effects behind the glass so players could tell the weapon families apart. Each family has three tiers, for nine weapons in all. Three matching caps merge into one at the next tier.
+
+<BattleClips layout="armory" clips={[
+  { file: "laser", time: "0:02", title: "Laser", caption: "The potato cannon upgrades to a torpedo launcher, then a laser. Thin violet streaks behind the glass echo the beams I made for combat.", description: "Violet lines flash in the dispenser. Beams cut across the water in the combat view." },
+  { file: "plume", time: "0:02", title: "Flamethrower", caption: "I gave the small flame behind the glass the same jagged edges as the wide jet that sweeps across the water. Blue marks the highest tier.", description: "Blue flames flicker in the chamber. A ship sweeps a blue jet toward a sea monster." },
+  { file: "mortar", time: "0:02", title: "Mortar", caption: "The flash in the chamber previews the impact. A programmer and I matched the yellow trails to the arcs of the shells from launch to landing.", description: "An orange burst in the dispenser beside a volley of mortar shells." }
+]} />
+
+For the explosions I worked on, I combined effects from several VFX libraries and restyled them to fit the game.
+
+## Effects across the arena
+
+<BattleClips layout="feature" clips={[
+  { file: "boost", time: "0:03", title: "At full boost", caption: "I added twin jets behind the ship, rings around the hull and speed lines along the edges of the screen. As the jets fade, the ripples come back into view." }
+]} />
 
 <BattleStrip frames={[
-  { file: 'dispenser-flame', label: 'Flame', alt: 'Blue flames rising inside a red dispenser', width: 300, height: 240 },
-  { file: 'dispenser-arc', label: 'Arcing shots', alt: 'A small orange burst of sparks and black smoke behind the glass', width: 490, height: 392 },
-  { file: 'dispenser-line', label: 'Straight shots', alt: 'Thin violet beams crossing inside the chamber', width: 370, height: 296 }
-]} />
+  { file: 'repair', label: 'Repair', alt: 'Green crosses rise from the green ship', width: 480, height: 360 },
+  { file: 'fog', label: 'Toxic fog', alt: 'Pale skulls float in purple mist between two islands', width: 400, height: 300 },
+  { file: 'splash', label: 'Water impact', alt: 'A white splash rises above a pair of widening rings', width: 416, height: 312 }
+]} caption="I made the green repair crosses and the toxic fog in Monster War. I worked with teammates on the splash, where the rings outlast the spray." />
 
-Three identical caps combine into a higher-tier weapon. I made effects for the flamethrower, mortar and laser.
+### Super Soap
 
-<BattleClips clips={[
-  { file: 'plume', time: '0:04', title: 'Flamethrower', caption: 'The highest tier burns blue. As the ship turns, the pointed tips of the flames sweep across the red plume.' },
-  { file: 'laser', time: '0:03', title: 'Laser', caption: 'I made the beams for the defense tower and the top-tier laser cap. In the second shot, the red ship fires from the whirlpool on the left.' }
-]} />
-
-<BattleStrip frames={[
-  { file: 'splash-1', label: '0.00 s', alt: 'White spray appears inside a red targeting circle', width: 384, height: 300 },
-  { file: 'splash-2', label: '0.15 s', alt: 'Water rises above the surface as two bright rings form', width: 384, height: 300 },
-  { file: 'splash-3', label: '0.60 s', alt: 'The spray subsides and the outer ring widens', width: 384, height: 300 }
-]} caption={{ title: 'One splash in three frames.', text: 'I worked with the team on the splash effect. The white spray falls away almost immediately, but the rings linger where the shot landed.' }} />
-
-### Effects across the arena
-
-At 0:13 in the reel, a blast briefly hides the whirlpool. I helped design the explosions and whirlpools and built most of those effects in Unity.
+Super Soap leaves a swirling patch of foam that slows ships caught inside. I helped design the slowdown field and made most of its visual effects.
 
 <BattleClips clips={[
-  { file: 'vortex', time: '0:03', title: 'Inside the whirlpool', caption: 'The broad bands of foam show the spin. Through the gaps you can still see the green ship and the curved wall underwater.' },
-  { stills: [
-    { file: 'repair', alt: 'Green crosses appear on a ship leaving a repair station', width: 458, height: 526 },
-    { file: 'fog', alt: 'Skulls drifting in purple fog between two beaches', width: 278, height: 320 }
-  ], title: 'Repairs and poison', caption: 'In Monster War, I made the repair effect and the toxic fog. Green crosses follow the ship away from the station, while skulls drift over the hazard.' }
+  { file: "foam", time: "0:03", title: "After impact", caption: "A bar of soap drops into the target circle. As the smoke clears, the white rim of the field comes into view." },
+  { file: "drift", time: "0:02", title: "Inside the field", caption: "In another exchange, bubbles drift around my ship. You can still see the submerged wall through the foam." }
 ]} />
 
-## The released game
+## <span id="the-released-game" style="scroll-margin-block-start: inherit">Release and awards</span>
 
-<p id="project-resources">MechAlmond Productions developed BattleCap. The game launched on [Steam](https://store.steampowered.com/app/2885480/) in December 2024 and on [Xbox](https://www.xbox.com/en-US/games/store/battlecap/9N27DH1V3CCQ) in July 2025. The team won **Silver in the Industry Track** and **Best Multiplayer Interaction** at the [2024 Tencent Global Game Creation Competition](https://www.geekpark.net/news/343458) (coverage in Chinese).</p>
+<p id="project-resources">MechAlmond Productions developed BattleCap. The game launched on [Steam](https://store.steampowered.com/app/2885480/) in December 2024 and on [Xbox](https://www.xbox.com/en-US/games/store/battlecap/9N27DH1V3CCQ) in July 2025.</p>
+
+At the [Tencent Game Awards 2024](https://gameinstitute.qq.com/awards2024/awardWorks), our team won **Silver in the Industry Track** and the **Best Multiplayer Interaction Award**.
+
+<details>
+  <summary style="cursor: pointer; padding-block: .6rem">Finding BattleCap on the awards page</summary>
+  <p>If prompted to switch years, choose <span lang="zh-Hans">取消</span> (Cancel). Select 2024 and <span lang="zh-Hans">行业</span> (Industry), then look for <span lang="zh-Hans">瓶盖战舰</span>.</p>
+</details>
 
 <ProjectMedia images={[
   { src: 'images/battle/hero.jpg', alt: 'A yellow bottle cap ship cuts through a wave as rockets fly overhead', width: 1920, height: 620 }
-]} caption="Official artwork by the BattleCap team. I recorded the clips in the released game, playing Monster War solo and Party Battle against three bots." />
+]} caption="Artwork by the BattleCap team. Our competition trailer supplied the chase, duels, three-ship turn and combat shots of the laser and mortar. I recorded the rest in the released game, playing Monster War solo and Party Battle against three bots." />

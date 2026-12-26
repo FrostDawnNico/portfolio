@@ -5,28 +5,31 @@ interface Props {
   poster: string;
   label: string;
   time: string;
+  frame?: [width: number, height: number];
   hero?: boolean;
   right?: boolean;
 }
-const { src, compactSrc, poster, label, time, hero, right } = Astro.props;
+const { src, compactSrc, poster, label, time, frame, hero, right } = Astro.props;
 // Progressive enhancement for browsers supporting lazy video posters.
 const posterLoading = hero ? {} : { loading: 'lazy' as const };
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const screen = { width: 1280, height: 720, poster: base + poster, 'aria-label': label, ...posterLoading };
+const [width, height] = frame ?? [1280, 720];
+const screen = { width, height, poster: base + poster, 'aria-label': label, ...posterLoading };
 const sources = [
   ...(compactSrc ? [{ src: base + compactSrc, media: '(max-width: 35rem)' }] : []),
   { src: base + src },
 ];
 ---
 
-<div class:list={['project-media', 'clip-player', { 'clip-right': right }]}>
+<div class:list={['project-media', 'clip-player', { 'clip-right': right }]}
+  style={frame && { '--clip-ratio': `${width} / ${height}` }}>
   <noscript>
     <video controls playsinline muted preload="none" {...screen}>
       {sources.map(source => <source {...source} type="video/mp4" />)}
       <a href={base + src}>Watch {label}</a>
     </video>
   </noscript>
-  <video hidden playsinline muted preload="none" {...screen}></video>
+  <video hidden aria-hidden="true" playsinline muted preload="none" {...screen}></video>
   <template>{sources.map(source => <source {...source} type="video/mp4" />)}</template>
   <div class="clip-ui" hidden>
     <div class="clip-notes"><slot /></div>
@@ -42,7 +45,7 @@ const sources = [
     </button>
     <div class="clip-transport" hidden>
       <span class="clip-clock" aria-hidden="true"></span>
-      <input type="range" min="0" step="0.05" value="0" aria-label={`Seek in ${label}`} />
+      <input type="range" min="0" step="any" value="0" aria-label={`Seek in ${label}`} />
       <button class="clip-full" type="button" aria-label={`Full screen — ${label}`} hidden>
         <svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true">
           <path d="M7 2H2v5m11-5h5v5M2 13v5h5m11-5v5h-5" />
@@ -76,6 +79,7 @@ const sources = [
     const native = () => {
       clearStatus();
       ui.hidden = true;
+      video.removeAttribute('aria-hidden');
       video.controls = true;
       fallback.hidden = !video.error && video.networkState !== video.NETWORK_NO_SOURCE;
     };
@@ -119,6 +123,9 @@ const sources = [
       setPlaying(true);
     });
     video.addEventListener('loadedmetadata', () => {
+      // Until a source is ready, Chromium announces an empty video as broken.
+      // The play button already describes the clip before the first click.
+      video.removeAttribute('aria-hidden');
       setPosition();
       transport.hidden = !player.classList.contains('has-started');
     });
@@ -134,11 +141,20 @@ const sources = [
       clearStatus();
       setPlaying(false);
     });
-    seek.addEventListener('input', () => { video.currentTime = seek.valueAsNumber; });
+    // A fixed 50 ms range step can make the very end of a 25 fps clip
+    // unreachable. Keep pointer seeking continuous and nudge with the arrows.
+    const seekToValue = () => { video.currentTime = seek.valueAsNumber; };
+    seek.addEventListener('input', seekToValue);
     seek.addEventListener('keydown', (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === ' ') {
         event.preventDefault();
         if (!event.repeat) toggle.click();
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        const step = event.shiftKey ? 0.01 : 0.05;
+        seek.valueAsNumber += event.key === 'ArrowRight' ? step : -step;
+        seekToValue();
       }
     });
     video.addEventListener('ended', () => {
@@ -180,7 +196,7 @@ const sources = [
     margin: 0;
     border-radius: .45rem;
     background: var(--ink);
-    aspect-ratio: 16 / 9;
+    aspect-ratio: var(--clip-ratio, 16 / 9);
     color: white;
   }
   .clip-player video[hidden] { display: none; }
@@ -189,7 +205,7 @@ const sources = [
     border-radius: inherit;
     width: 100%;
     height: auto;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: var(--clip-ratio, 16 / 9);
   }
   .clip-ui, .clip-toggle {
     position: absolute;
@@ -198,7 +214,11 @@ const sources = [
     height: 100%;
     border-radius: inherit;
   }
-  .clip-ui { --pad: clamp(.28rem, 1vw, .65rem); background: center / cover no-repeat; }
+  .clip-ui {
+    --pad: clamp(.28rem, 1vw, .65rem);
+    background: center / cover no-repeat;
+    container-type: inline-size;
+  }
   button {
     appearance: none;
     border: none;
@@ -268,26 +288,42 @@ const sources = [
   }
   .clip-full { width: 2.75rem; flex-shrink: 0; }
   .clip-full svg { display: block; margin: auto; }
+  /* At high text zoom, leave room for the image and a usable seek bar. */
+  @container (width < 18rem) {
+    .clip-player:not(.has-started) .clip-toggle > span {
+      font-size: min(.8rem, 5.4cqw);
+      min-height: min(2.1rem, 14cqw);
+      gap: min(.5rem, 2cqw);
+      padding: min(.48rem, 2cqw) min(.68rem, 3cqw);
+    }
+  }
+  @container (width < 12rem) {
+    .clip-toggle > span { min-height: min(1.6rem, 17cqw); padding: .2rem .45rem; }
+    .clip-transport:not([hidden]) { height: min(1.6rem, 17cqw); gap: .18rem; padding-left: .15rem; }
+    input, .clip-full { height: 100%; }
+    .clip-full { width: 1.8rem; }
+    .clip-clock { display: none; }
+  }
   .clip-toggle:is(:hover, :focus-visible) > span { background: var(--aqua-hover); }
   .clip-full:is(:hover, :focus-visible) { color: var(--lemon-bright); }
   .clip-player :focus-visible { outline: 3px solid var(--aqua-focus); outline-offset: 3px; }
   .clip-player :is(input, .clip-full):focus-visible { outline: 2px solid white; outline-offset: -5px; }
-  /* On touch screens a persistent scrubber can hide the action. Tapping the
-     picture pauses it and restores the timeline. Tab also reveals the slider. */
+  /* Avoid covering the action. Pause or focus shows the timeline. Mouse
+     users can also reveal it by moving over the bottom of the picture. */
+  .is-playing .clip-transport:not(:hover, :focus-within) {
+    background: none;
+    border-color: transparent;
+  }
+  .is-playing .clip-transport:not(:hover, :focus-within) :is(.clip-clock, input) { opacity: 0; }
+  .is-playing .clip-transport:not(:hover, :focus-within) .clip-full {
+    height: 2.1rem;
+    background: rgb(9 35 43 / .9);
+    border-radius: .35rem;
+    border: 1px solid rgb(255 255 255 / .5);
+  }
   @media (hover: none) {
-    .is-playing .clip-transport:not(:focus-within) {
-      background: none;
-      border-color: transparent;
-      pointer-events: none;
-    }
-    .is-playing .clip-transport:not(:focus-within) :is(.clip-clock, input) { opacity: 0; }
-    .is-playing .clip-transport:not(:focus-within) .clip-full {
-      pointer-events: auto;
-      height: 2.1rem;
-      background: rgb(9 35 43 / .9);
-      border-radius: .35rem;
-      border: 1px solid rgb(255 255 255 / .5);
-    }
+    .is-playing .clip-transport:not(:focus-within) { pointer-events: none; }
+    .clip-full { pointer-events: auto; }
   }
   .clip-player:has(.clip-fallback:not([hidden])) { aspect-ratio: auto; }
   .clip-player .clip-fallback:not([hidden]) { display: block; color: white; padding: .7rem; text-decoration: underline; }

@@ -1,38 +1,46 @@
 ---
 const wave = 'M4 111C43 117 83 148 154 131S264 59 333 59Q376 60 411 87';
 ---
-<figure>
-  <svg viewBox="0 0 414 173" role="img" aria-label="Side view. The cap rides a crest on the right. A dashed line at the cap's height passes well above the curved surface on the left, where the wake continues.">
-    <g fill="none" stroke="#226776" stroke-linejoin="round" stroke-linecap="round">
-      <path d={`${wave}L411 127C331 96 291 119 222 146S79 165 4 137Z`} fill="#d3eced" stroke="none"/>
-      <g fill="#d0f2d0" stroke="#174e5b" stroke-width="2">
-        <path d="M296 58 302 33Q333 24 365 32L371 59Q335 67 296 58Z" />
-        <ellipse cx="333.5" cy="33" rx="31.5" ry="5.5" fill="#f5fbfc"/>
-        <path d="M297 52Q331 61 370 52L371 59Q334 67 296 58Z" fill="#528f79"/>
-        <path d="M304 40 301 53M311 41 309 54M319 42 318 55M329 43V56M339 43V56M349 42 350 55M358 41 360 54M365 40 367 53" stroke-width="1.6"/>
+<div class="profile">
+  <div class="method"><slot /></div>
+  <figure>
+    <svg viewBox="0 0 414 173" role="img" aria-label="Side view. The cap rides a crest on the right. The dashed line marks its height. Separate wake elements follow the surface down into the trough on the left.">
+      <g fill="none" stroke="#226776" stroke-linejoin="round" stroke-linecap="round">
+        <path d={`${wave}L411 127C331 96 291 119 222 146S79 165 4 137Z`} fill="#d3eced" stroke="none"/>
+        <g fill="#d0f2d0" stroke="#174e5b" stroke-width="2">
+          <path d="M296 58 302 33Q333 24 365 32L371 59Q335 67 296 58Z" />
+          <ellipse cx="333.5" cy="33" rx="31.5" ry="5.5" fill="#f5fbfc"/>
+          <path d="M297 52Q331 61 370 52L371 59Q334 67 296 58Z" fill="#528f79"/>
+          <path d="M304 40 301 53M311 41 309 54M319 42 318 55M329 43V56M339 43V56M349 42 350 55M358 41 360 54M365 40 367 53" stroke-width="1.6"/>
+        </g>
+        <path d="M7 59H298" stroke-width="1.6" stroke-dasharray="4 5" />
+        <path d={wave} stroke-width="2.3"/>
+        <path d="M303 91Q338 79 373 95M223 123Q238 116 250 107M234 128L246 121M54 140L76 146M120 151L136 150" stroke-width="1.3" stroke="#83bbbe"/>
+        <g stroke-dasharray="0 38 48 34 49 26 42 22 42 150" stroke-linecap="butt">
+          <path d={wave} stroke-width="9" stroke="#f5fbfc"/>
+          <path d={wave} stroke-width="5.5" stroke="#106f69"/>
+        </g>
+        <path d="M87 90H78L65 118M152 101L143 126M225 89H230L247 82" stroke-width="1.4"/>
+        <path d="M372 46Q377 40 384 39M375 52Q382 50 387 53" stroke-width="2.3"/>
       </g>
-      <path d="M7 59H298" stroke-width="1.6" stroke-dasharray="4 5" />
-      <path d={wave} stroke-width="2.3"/>
-      <path d="M303 91Q338 79 373 95M223 123Q238 116 250 107M234 128L246 121M54 140L76 146M120 151L136 150" stroke-width="1.3" stroke="#83bbbe"/>
-      <g stroke-dasharray="0 38 48 34 49 26 42 22 42 150" stroke-linecap="butt">
-        <path d={wave} stroke-width="9" stroke="#f5fbfc"/>
-        <path d={wave} stroke-width="5.5" stroke="#106f69"/>
+      <g font-size="16.5" fill="#17363c" font-weight="700">
+        <text x="6" y="46">Height at the cap</text>
+        <text x="93" y="95">Wake elements</text>
       </g>
-      <path d="M124 90H82L67 120" stroke-width="1.4"/>
-      <path d="M372 46Q377 40 384 39M375 52Q382 50 387 53" stroke-width="2.3"/>
-    </g>
-    <g font-size="16.5" fill="#17363c" font-weight="700">
-      <text x="6" y="46">Height at the cap</text>
-      <text x="130" y="95">Wake</text>
-    </g>
-  </svg>
-  <figcaption>Schematic side view. A trail fixed at the cap's height would float above the trough.</figcaption>
-</figure>
+    </svg>
+    <figcaption>Side view, schematic. A trail fixed at the cap's height would float above the trough.</figcaption>
+  </figure>
+</div>
 <style>
-  figure { max-width: 27rem; margin: 1.15rem auto 1.4rem; }
+  .profile {
+    display: grid;
+    align-items: center;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1.05rem 2rem;
+    margin-block: 1.1rem;
+  }
+  .method :global(p:last-child) { margin-bottom: 0; }
+  figure { width: 100%; max-width: 27rem; margin: 0 auto; }
   svg { display: block; width: 100%; }
   figcaption { font-size: .83rem; color: var(--aqua-label); line-height: 1.55; margin-top: .35rem; }
-  @media (min-width: 64rem) {
-    figure { width: 45%; float: right; margin: 0 0 .75rem 2rem; }
-  }
 </style>

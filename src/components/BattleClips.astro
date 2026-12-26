@@ -2,86 +2,78 @@
 import ProjectClip from './ProjectClip.astro';
 
 interface Props {
-  clips: ({
+  layout?: 'pair' | 'armory' | 'feature';
+  clips: {
+    file: string;
     title: string;
     caption: string;
-  } & (
-    | { file: string; time: string }
-    | { stills: { file: string; alt: string; width: number; height: number }[] }
-  ))[];
+    time: string;
+    description?: string;
+  }[];
 }
-const { clips } = Astro.props;
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const { clips, layout = 'pair' } = Astro.props;
 ---
-<div class:list={['battle-clips', { feature: clips.length === 1 }]}>
+<div class:list={["battle-clips", layout]}>
   {clips.map(clip => (
     <figure>
-      {'stills' in clip ? (
-        <div class="stills">
-          {clip.stills.map(({ file, alt, width, height }) => (
-            <img src={`${base}images/battle/${file}.webp`} {alt} {width} {height} loading="lazy" decoding="async" />
-          ))}
-        </div>
-      ) : (
-        <ProjectClip src={`images/battle/${clip.file}.mp4`} compactSrc={`images/battle/mobile/${clip.file}.mp4`}
-          poster={`images/battle/${clip.file}.webp`}
-          label={`BattleCap — ${clip.title}`} time={clip.time} right={clip.file === 'single'}>
-          {clip.file === 'single' && (
-            <div class="wake-notes" aria-hidden="true">
-              <svg viewBox="0 0 960 540" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M145 144 V203 L255 295 M420 144 V196 L409 265" />
-              </svg>
-              <span>Fading</span><span>Fresh</span>
-            </div>
-          )}
-          {clip.file === 'assembled' && (
-            <div class="wake-notes outer-trails" aria-hidden="true">
-              <svg viewBox="0 0 960 540" fill="none" stroke="currentColor" stroke-width="2.5">
-                <path d="M222 103 V122 L263 161 M181 316 L241 304 L285 292" />
-              </svg>
-              <span>Outer trail</span><span>Ripples</span>
-            </div>
-          )}
-        </ProjectClip>
-      )}
+      <ProjectClip src={`images/battle/${clip.file}.mp4`} compactSrc={`images/battle/mobile/${clip.file}.mp4`}
+        poster={`images/battle/${clip.file}.webp`} time={clip.time}
+        frame={layout === 'armory' ? [1212, 432] : undefined} right={clip.file === 'single'}
+        label={`BattleCap — ${clip.title}${clip.description ? ". " + clip.description : ""}`}>
+        {clip.file === 'single' && (
+          <div class="wake-notes" aria-hidden="true">
+            <svg viewBox="0 0 960 540" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M145 144 V258 L185 356 M420 144 V209 L453 292" />
+            </svg>
+            <span>Fading</span><span>Fresh</span>
+          </div>
+        )}
+        {clip.file === 'assembled' && (
+          <div class="wake-notes outer-trails" aria-hidden="true">
+            <svg viewBox="0 0 960 540" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M791 146 V289 L687 394 M185 305 V331 H302 L390 390 H484" />
+            </svg>
+            <span>Thin trail</span><span>Ripple</span>
+          </div>
+        )}
+      </ProjectClip>
       <figcaption><strong>{clip.title}</strong>{clip.caption}</figcaption>
     </figure>
   ))}
 </div>
 <style>
   .battle-clips {
+    container-type: inline-size;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.8rem 1.2rem;
-    margin-block: 1.65rem 2rem;
+    gap: 1.75rem 1.2rem;
+    margin-block: 1.6rem 2rem;
+    overflow-wrap: anywhere;
   }
-  .battle-clips.feature { display: block; }
+  .battle-clips.pair { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
   figure { margin: 0; min-width: 0; }
-  .stills {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    aspect-ratio: 16 / 9;
-    gap: .45rem;
-  }
-  .stills img {
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    object-fit: cover;
-    border-radius: .4rem;
-  }
   figcaption {
     color: var(--aqua-label);
     margin-top: .75rem;
-    font-size: .91rem;
+    font-size: .93rem;
     line-height: 1.6;
+    max-width: 68ch;
   }
   strong {
     display: block;
     color: var(--ink);
     margin-bottom: .22rem;
-    font-size: 1.04rem;
+    font-size: 1.05rem;
     line-height: 1.4;
+  }
+  @container (width >= 43rem) {
+    :is(.armory, .feature) figure {
+      display: grid;
+      grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+      gap: clamp(1rem, 3cqw, 1.9rem);
+      align-items: center;
+    }
+    :is(.armory, .feature) figcaption { margin-top: 0; }
+    :is(.armory, .feature) strong { font-size: 1.14rem; margin-bottom: .45rem; }
   }
   .wake-notes {
     position: absolute;
@@ -97,25 +89,19 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     left: 15.1%;
     bottom: 75%;
     transform: translateX(-50%);
-    font-size: clamp(.72rem, 3.15cqw, 1rem);
+    font-size: clamp(min(.72rem, 5.25cqw), 3.15cqw, 1rem);
     line-height: 1.35;
     font-weight: 750;
+    white-space: nowrap;
   }
   .wake-notes span + span { left: 43.75%; }
   .outer-trails { color: white; filter: drop-shadow(0 1px 2px #0b343c); }
-  .outer-trails span { left: 23.1%; bottom: 81%; }
-  .outer-trails span + span { left: 11%; bottom: 37%; }
-  @media (min-width: 62rem) {
-    .feature figure {
-      display: grid;
-      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
-      gap: clamp(1.2rem, 2.4vw, 2.25rem);
-      align-items: center;
-    }
-    .feature figcaption { margin-top: 0; }
-    .feature strong { font-size: 1.17rem; margin-bottom: .55rem; }
+  .outer-trails span {
+    left: 82.4%;
+    text-shadow: 0 0 1px #07252a, 0 0 3px #07252a;
   }
-  @media (max-width: 41rem) {
-    .battle-clips { grid-template-columns: minmax(0, 1fr); }
+  .outer-trails span + span {
+    left: 19.3%;
+    bottom: 45%;
   }
 </style>

@@ -1,7 +1,7 @@
 ---
 interface Props {
   frames: { file: string; label: string; alt: string; width: number; height: number }[];
-  caption?: { title: string; text: string };
+  caption?: string;
 }
 const { frames, caption } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -16,7 +16,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       </div>
     ))}
   </div>
-  {caption && <figcaption><strong>{caption.title}</strong> {caption.text}</figcaption>}
+  {caption && <figcaption>{caption}</figcaption>}
 </figure>
 <style>
   figure { margin: 1.6rem 0 2.05rem; }
@@ -28,6 +28,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   img { display: block; width: 100%; height: auto; border-radius: .25rem; }
   span {
     display: block;
+    overflow-wrap: anywhere;
     color: var(--aqua-label);
     font-size: .78rem;
     font-weight: 650;
@@ -36,9 +37,9 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   }
   figcaption {
     color: var(--aqua-label);
-    font-size: .91rem;
+    font-size: .93rem;
     line-height: 1.6;
-    margin-top: .4rem;
+    margin-top: .65rem;
+    max-width: 72ch;
   }
-  strong { color: var(--ink); }
 </style>
